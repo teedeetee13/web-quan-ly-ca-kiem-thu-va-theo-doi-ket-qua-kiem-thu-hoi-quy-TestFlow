@@ -1,5 +1,5 @@
 /**
- * Dựng slide báo cáo bảo vệ (16:9, 14 trang) bằng pptxgenjs.
+ * Dựng slide báo cáo bảo vệ (16:9, 19 trang) bằng pptxgenjs.
  * Chạy: npm run slides  →  HO_SO_NOP/Slide_TestFlow.pptx
  */
 import path from 'node:path';
@@ -9,7 +9,7 @@ import sizeOf from 'image-size';
 import PptxGenJS from 'pptxgenjs';
 
 const DOCS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = path.resolve(DOCS, '..', 'HO_SO_NOP', 'Slide_TestFlow.pptx');
+const OUT = path.join(process.env.HO_SO_NOP ?? path.resolve(DOCS, '..', '..', 'HO_SO_NOP'), 'Slide_TestFlow.pptx');
 const IMG = (p) => path.join(DOCS, p);
 const perf = JSON.parse(fs.readFileSync(path.join(DOCS, 'ket-qua', 'hieu-nang.json'), 'utf8'));
 
@@ -70,7 +70,7 @@ function stat(s, x, y, value, label, color = C.navy) {
   s.background = { color: C.navy };
   s.addText('TRƯỜNG ĐẠI HỌC CÔNG NGHỆ ĐÔNG Á · ĐỒ ÁN CHUYÊN NGÀNH CÔNG NGHỆ PHẦN MỀM', { x: 0.7, y: 0.6, w: 12, h: 0.4, fontFace: FONT, fontSize: 13, color: 'BFD0FF', bold: true });
   s.addText('TestFlow', { x: 0.7, y: 1.7, w: 12, h: 1.1, fontFace: FONT, fontSize: 60, bold: true, color: C.white });
-  s.addText('Ứng dụng web quản lý ca kiểm thử và theo dõi kết quả kiểm thử hồi quy', { x: 0.7, y: 2.85, w: 11.5, h: 0.9, fontFace: FONT, fontSize: 26, color: 'E0E7FF' });
+  s.addText('Ứng dụng web quản lý ca kiểm thử và theo dõi kết quả kiểm thử hồi quy', { x: 0.7, y: 2.85, w: 11.5, h: 0.9, fontFace: FONT, fontSize: 22, color: 'E0E7FF' });
   s.addText(
     [
       { text: 'Sinh viên: ', options: { color: 'BFD0FF' } }, { text: 'Trần Đức Trường · 20233802 · DCCNTT.14.10', options: { breakLine: true } },
@@ -183,7 +183,7 @@ function stat(s, x, y, value, label, color = C.navy) {
   bullets(s, [
     'Tester — dự án, bộ, ca, đợt, ghi kết quả, thống kê',
     'Admin kế thừa Tester — thêm quản lý tài khoản và lưu trữ dự án',
-    '20 yêu cầu chức năng, 16 quy tắc nghiệp vụ — truy vết tới API và tình huống kiểm thử',
+    '23 yêu cầu chức năng, 17 quy tắc nghiệp vụ — truy vết tới API và tình huống kiểm thử',
     'Phân rã 4 nhóm Use Case — «include»: tạo đợt luôn chụp ca; «extend»: xuất CSV từ thống kê',
   ], { x: 6.6, y: 1.7, w: 6.2, h: 5 });
 }
@@ -199,6 +199,25 @@ function stat(s, x, y, value, label, color = C.navy) {
     'Một giao dịch — đợt + N bản chụp + N kết quả thành công cùng nhau',
     'Lặp dữ liệu có chủ đích — dữ liệu lịch sử như hoá đơn ghi giá lúc mua',
   ], { x: 5.2, y: 1.6, w: 7.6, h: 5.3 });
+}
+
+// 7b. Activity và Sequence
+{
+  const s = slide('Luồng xử lý: Activity và Sequence', 'Thiết kế');
+  picture(s, IMG('diagrams/png/hinh-2-7.png'), { x: 0.4, y: 1.4, w: 6.0, h: 5.5 });
+  picture(s, IMG('diagrams/png/hinh-2-11.png'), { x: 6.7, y: 1.4, w: 6.2, h: 5.5 });
+}
+
+// 7c. Use Case phân rã đợt, thống kê
+{
+  const s = slide('Use Case đợt kiểm thử, thống kê và phân tích hồi quy', 'Phân tích');
+  picture(s, IMG('diagrams/png/hinh-2-6.png'), { x: 0.4, y: 1.35, w: 6.4, h: 5.6 });
+  bullets(s, [
+    'UC09 Tạo đợt — «include» chọn ca, lưu bản chụp; «extend» kiểm thử lại ca lỗi',
+    'UC10 Ghi kết quả — Không đạt / Bị chặn bắt buộc mô tả (BR14)',
+    'UC12 Thống kê — «include» so sánh với đợt trước (BR16)',
+    'UC14 Bảng điều khiển, UC15 Ma trận hồi quy — «include» phân loại xu hướng (BR17)',
+  ], { x: 7.0, y: 1.6, w: 6.0, h: 5.3, fontSize: 16 });
 }
 
 // 8. Màn hình thực hiện đợt
@@ -227,6 +246,43 @@ function stat(s, x, y, value, label, color = C.navy) {
   ], { x: 0.6, y: 5.85, w: 12.2, h: 1.1, fontSize: 16 });
 }
 
+// 9b. Bảng điều khiển
+{
+  const s = slide('Bảng điều khiển: bức tranh chất lượng ngay khi đăng nhập', 'Tính năng nổi bật');
+  picture(s, IMG('screenshots/13-bang-dieu-khien.png'), { x: 0.5, y: 1.4, w: 8.6, h: 5.4 }, true);
+  bullets(s, [
+    'Thẻ số liệu — dự án, ca, đợt, đợt đang mở, ca thụt lùi',
+    'Ca thụt lùi cần xử lý — tự so đợt đã đóng mới nhất với đợt trước',
+    'Biểu đồ vành khuyên — tỉ lệ Đạt / Không đạt / Bị chặn / Chưa chạy',
+    'Đợt gần đây — thanh kết quả, tiến độ, tỷ lệ đạt',
+  ], { x: 9.4, y: 1.6, w: 3.6, h: 5.2, fontSize: 16 });
+}
+
+// 9c. Ma trận hồi quy
+{
+  const s = slide('Ma trận hồi quy: ca × phiên bản', 'Tính năng nổi bật');
+  picture(s, IMG('screenshots/14-ma-tran-hoi-quy.png'), { x: 0.5, y: 1.4, w: 6.2, h: 5.5 }, true);
+  bullets(s, [
+    'Biểu đồ xu hướng — cột: số ca theo trạng thái; đường: tỷ lệ đạt từng phiên bản',
+    'Ô màu ca × đợt — 8 đợt gần nhất, nhìn theo hàng thấy ngay ca hay hỏng',
+    'Phân loại tự động (BR17) — thụt lùi, đã sửa, ổn định, luôn lỗi, chập chờn',
+    'Ca chập chờn — đổi Đạt/Không đạt ≥ 3 lần: dấu hiệu ca mô tả chưa rõ hoặc lỗi môi trường',
+    'Hàm thuần buildMatrix — 3 unit test + TS-45',
+  ], { x: 7.0, y: 1.6, w: 6.0, h: 5.3, fontSize: 16 });
+}
+
+// 9d. Kiểm thử lại ca lỗi
+{
+  const s = slide('Kiểm thử lại các ca lỗi bằng một thao tác', 'Tính năng nổi bật');
+  picture(s, IMG('screenshots/15-kiem-thu-lai.png'), { x: 0.5, y: 1.4, w: 8.6, h: 5.4 }, true);
+  bullets(s, [
+    'Nút trên trang thống kê — "Kiểm thử lại N ca lỗi"',
+    'Chọn sẵn — đúng các ca Không đạt, Bị chặn còn ca gốc',
+    'Chỉ đổi phiên bản thành bản vá rồi tạo — vẫn qua đủ quy tắc BR05, BR10, BR11',
+    'Kiểm chứng — luồng E2E-03 trên trình duyệt thật',
+  ], { x: 9.4, y: 1.6, w: 3.6, h: 5.2, fontSize: 16 });
+}
+
 // 10. Bảo mật
 {
   const s = slide('Bảo mật và phân quyền', 'Cài đặt');
@@ -248,8 +304,8 @@ function stat(s, x, y, value, label, color = C.navy) {
 // 11. Kiểm thử
 {
   const s = slide('Kiểm thử tự động ba mức', 'Chất lượng');
-  stat(s, 0.6, 1.65, '12/12', 'Unit test (Jest)');
-  stat(s, 3.65, 1.65, '44/44', 'Tình huống API trên CSDL thật', C.pass);
+  stat(s, 0.6, 1.65, '15/15', 'Unit test (Jest)');
+  stat(s, 3.65, 1.65, '47/47', 'Tình huống API trên CSDL thật', C.pass);
   stat(s, 6.7, 1.65, '3/3', 'Luồng E2E (Playwright)', C.pass);
   stat(s, 9.75, 1.65, '34 / 3', 'Ca mẫu / đợt mẫu');
   bullets(s, [
@@ -280,7 +336,7 @@ function stat(s, x, y, value, label, color = C.navy) {
   const s = slide('Đánh giá so với mục tiêu', 'Kết quả');
   const rows = [
     ['6 nhóm chức năng', 'Đạt'], ['2 vai trò, phân quyền backend', 'Đạt'], ['Bảo toàn lịch sử', 'Đạt'], ['Dữ liệu mẫu 2 dự án, 34 ca, 3 đợt', 'Đạt'],
-    ['≥ 30 tình huống, 3 E2E', 'Đạt (44 + 3)'], ['p95 < 1 giây', 'Đạt (33 ms)'], ['Sao lưu – phục hồi', 'Đạt'], ['Đánh giá với người dùng thật, so sánh bảng tính', 'Chưa thực hiện'],
+    ['≥ 30 tình huống, 3 E2E', 'Đạt (47 + 3)'], ['p95 < 1 giây', 'Đạt (33 ms)'], ['Sao lưu – phục hồi', 'Đạt'], ['Đánh giá với người dùng thật, so sánh bảng tính', 'Chưa thực hiện'],
   ];
   s.addTable(
     [[{ text: 'Mục tiêu', options: { bold: true, fill: { color: C.navy }, color: C.white } }, { text: 'Kết quả', options: { bold: true, fill: { color: C.navy }, color: C.white } }],
@@ -301,9 +357,9 @@ function stat(s, x, y, value, label, color = C.navy) {
 {
   const s = slide('Kết luận và hướng phát triển', 'Tổng kết');
   bullets(s, [
-    'Sản phẩm hoàn chỉnh — 10 màn hình, 30 API, 8 bảng, tài liệu Swagger, hướng dẫn cài đặt',
-    'Điểm nhấn kỹ thuật — bản chụp theo đợt, so sánh tự động với đợt trước, khoá đợt đã đóng, phân quyền tại API',
-    'Minh chứng chất lượng — 44 + 12 + 3 kiểm thử tự động đạt, p95 33 ms, phục hồi CSDL thành công',
+    'Sản phẩm hoàn chỉnh — 12 màn hình, 32 API, 8 bảng, tài liệu Swagger, chạy bằng một lệnh',
+    'Điểm nhấn kỹ thuật — bản chụp theo đợt, so sánh tự động với đợt trước, ma trận hồi quy phát hiện ca chập chờn, kiểm thử lại ca lỗi, khoá đợt đã đóng, phân quyền tại API',
+    'Minh chứng chất lượng — 47 + 15 + 3 kiểm thử tự động đạt, p95 33 ms, phục hồi CSDL thành công',
     'Hướng phát triển — đánh giá với người dùng thật; nhập CSV; phân quyền theo dự án; liên kết GitHub Issues/Jira; cookie httpOnly; triển khai trực tuyến',
   ], { x: 0.6, y: 1.6, w: 12.2, h: 3.9 });
   s.addText('Em xin cảm ơn thầy đã lắng nghe!', { x: 0.6, y: 5.7, w: 12.2, h: 0.8, fontFace: FONT, fontSize: 28, bold: true, color: C.navy, align: 'center' });

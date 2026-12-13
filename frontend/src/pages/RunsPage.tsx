@@ -50,6 +50,9 @@ export default function RunsPage() {
           <Link className="btn ghost" to={`/projects/${projectId}`}>
             Ca kiểm thử
           </Link>
+          <Link className="btn ghost" to={`/projects/${projectId}/matrix`}>
+            Ma trận hồi quy
+          </Link>
           {!readOnly && (
             <Link
               className={`btn primary ${project?._count.cases ? '' : 'disabled'}`}

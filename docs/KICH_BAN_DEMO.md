@@ -2,11 +2,11 @@
 
 ## Chuẩn bị (trước buổi bảo vệ 10 phút)
 
-1. Mở 3 cửa sổ dòng lệnh, chạy `npm run db:start` (backend), `npm run start:dev` (backend), `npm run dev` (frontend).
-2. Chạy `npm run db:seed` trong `backend` để đưa dữ liệu về trạng thái chuẩn.
+1. Trong thư mục `Testflow`, chạy `npm run start:seed` (hoặc bấm đúp `CHAY_TESTFLOW.bat` rồi chạy `npm run db:seed` trong `backend`) để bật CSDL, API, giao diện và đưa dữ liệu về trạng thái chuẩn.
+2. Cách thủ công nếu cần: 3 cửa sổ dòng lệnh chạy `npm run db:start`, `npm run start:dev` (backend) và `npm run dev` (frontend).
 3. Mở sẵn hai cửa sổ trình duyệt: một cửa sổ thường đăng nhập **Tester**, một cửa sổ ẩn danh đăng nhập **Admin**.
 4. Mở sẵn Swagger http://localhost:3000/api/docs và Excel để mở tệp CSV.
-5. Dự phòng: video demo, cùng `HO_SO_NOP/Slide_TestFlow.pdf` có ảnh các màn hình.
+5. Dự phòng: `HO_SO_NOP/Slide_TestFlow.pdf` có ảnh các màn hình.
 
 ## Demo 5 phút
 
@@ -19,11 +19,15 @@
 | 5 | Nhập kết quả thực tế, Lưu; trang tự sang ca kế tiếp, ghi **Đạt** | "Tiến độ và tỷ lệ đạt cập nhật ngay." |
 | 6 | Bấm "Xem ca gốc hiện tại", thêm 1 bước, Lưu; quay lại đợt Demo | "Ca gốc giờ nhiều hơn một bước, nhưng đợt vẫn giữ đúng nội dung lúc chạy." |
 | 7 | **Đóng đợt** (xác nhận), mở **Thống kê & CSV**, bấm **Xuất CSV**, mở bằng Excel | "Đợt đóng là chốt sổ, không sửa được nữa. CSV mở trong Excel không lỗi tiếng Việt." |
+| 7a | Trên trang thống kê bấm **Kiểm thử lại N ca lỗi** | "Sau khi lập trình viên sửa, chỉ cần một cú bấm là có đợt mới gồm đúng các ca lỗi." |
 | 7b | Mở thống kê đợt **bản 1.1**, chỉ vào mục **So với đợt trước** | "Tỷ lệ đạt tăng từ 90,5% lên 95,5%, nhưng hệ thống vẫn chỉ ra TC_LOGIN_02 bị thụt lùi. Chỉ nhìn tỷ lệ đạt sẽ bỏ sót lỗi này. Đây là giá trị cốt lõi của theo dõi hồi quy." |
+| 7c | Mở **Ma trận hồi quy** của BookStore; trở về **Bảng điều khiển** | "Mỗi hàng là một ca, mỗi cột là một phiên bản: thấy ngay ca nào thụt lùi, ca nào chập chờn; biểu đồ cho xu hướng tỷ lệ đạt." |
 | 8 | Ở cửa sổ Admin: Tài khoản → **Khoá** tài khoản Tester; quay lại cửa sổ Tester, bấm sang trang khác | "Khoá có hiệu lực ngay vì mỗi yêu cầu, máy chủ đều đọc lại trạng thái tài khoản." |
 | 9 | Mở khoá lại. Trong Swagger, đăng nhập Tester rồi gọi `GET /api/users` | "403: phân quyền nằm ở backend, ẩn menu ở giao diện chỉ để tiện dùng." |
 
 ## Câu hỏi vấn đáp thường gặp
+
+> Bảng dưới là bản tóm tắt để xem nhanh. Bộ câu hỏi đầy đủ, xếp theo 4 tiêu chí chấm vấn đáp, nằm ở [on-tap/ON_VAN_DAP.md](on-tap/ON_VAN_DAP.md).
 
 | Câu hỏi | Ý trả lời | Chỉ vào |
 | --- | --- | --- |

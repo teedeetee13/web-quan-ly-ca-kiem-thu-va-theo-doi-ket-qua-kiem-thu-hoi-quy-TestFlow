@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api';
 import { PRIORITIES, PRIORITY_LABEL } from '../labels';
 import { ErrorBox, Field, PriorityBadge } from '../components/ui';
@@ -20,6 +20,9 @@ async function loadAllCases(projectId: number) {
 export default function CreateRunPage() {
   const projectId = Number(useParams().projectId);
   const navigate = useNavigate();
+  // ?retest=<id đợt>: kiểm thử lại các ca Không đạt / Bị chặn của đợt đó (FR06.5).
+  const retestId = Number(useSearchParams()[0].get('retest')) || null;
+  const [retestOf, setRetestOf] = useState<RunDetail | null>(null);
   const [project, setProject] = useState<Project | null>(null);
   const [suites, setSuites] = useState<Suite[]>([]);
   const [cases, setCases] = useState<CaseListItem[]>([]);
@@ -35,13 +38,24 @@ export default function CreateRunPage() {
   useEffect(() => {
     api<Project>('GET', `/projects/${projectId}`).then(setProject).catch(setError);
     api<Suite[]>('GET', `/projects/${projectId}/suites`).then(setSuites).catch(setError);
-    loadAllCases(projectId)
-      .then((all) => {
+    Promise.all([loadAllCases(projectId), retestId ? api<RunDetail>('GET', `/runs/${retestId}`) : null])
+      .then(([all, source]) => {
         setCases(all);
-        setSelected(new Set(all.map((c) => c.id))); // hồi quy đầy đủ là lựa chọn mặc định
+        if (source) {
+          // Chỉ chọn lại các ca còn ca gốc và đang Không đạt hoặc Bị chặn trong đợt nguồn.
+          const ids = source.runCases
+            .filter((rc) => rc.testCaseId !== null && ['FAILED', 'BLOCKED'].includes(rc.result?.status ?? 'UNTESTED'))
+            .map((rc) => rc.testCaseId as number);
+          setRetestOf(source);
+          setSelected(new Set(ids));
+          setName(`Kiểm thử lại lỗi của "${source.name}"`);
+          setVersion(source.version);
+        } else {
+          setSelected(new Set(all.map((c) => c.id))); // hồi quy đầy đủ là lựa chọn mặc định
+        }
       })
       .catch(setError);
-  }, [projectId]);
+  }, [projectId, retestId]);
 
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -97,6 +111,12 @@ export default function CreateRunPage() {
       </div>
 
       <ErrorBox error={error} />
+      {retestOf && (
+        <div className="alert info">
+          Kiểm thử lại: đã chọn sẵn <b>{selected.size}</b> ca Không đạt hoặc Bị chặn của đợt{' '}
+          <Link to={`/runs/${retestOf.id}/report`}>{retestOf.name}</Link>. Có thể đổi phiên bản thành bản vá và chọn thêm ca.
+        </div>
+      )}
 
       <div className="panel">
         <div className="form-grid two">

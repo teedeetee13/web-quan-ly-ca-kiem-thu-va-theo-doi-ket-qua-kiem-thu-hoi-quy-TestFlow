@@ -191,26 +191,29 @@ bfd("HỆ THỐNG QUẢN LÝ CA KIỂM THỬ TESTFLOW", [
     ("Ghi nhận kết quả", [
         ("Ghi trạng thái kết quả", True), ("Nhập kết quả thực tế, ghi chú", True),
         ("Xem lịch sử kết quả của ca", True)]),
-    ("Thống kê và báo cáo", [
+    ("Thống kê và phân tích hồi quy", [
         ("Thống kê theo trạng thái", True), ("Tiến độ và tỷ lệ đạt", True),
-        ("So sánh với đợt trước", True), ("Xuất CSV", True)]),
+        ("So sánh với đợt trước", True), ("Xuất CSV", True),
+        ("Bảng điều khiển tổng quan", True), ("Ma trận hồi quy", True),
+        ("Kiểm thử lại ca lỗi", True)]),
 ], "bfd.svg")
 
-# Use Case tổng quát: Tester bên trái nối 11 UC; Admin bên dưới, kế thừa Tester, nối thêm 2 UC.
+# Use Case tổng quát: Tester bên trái nối 13 UC; Admin bên dưới, kế thừa Tester, nối thêm 2 UC.
 ucs = column([
     ("UC01", "UC01 Đăng nhập / Đăng xuất"), ("UC02", "UC02 Đổi mật khẩu"),
     ("UC04", "UC04 Quản lý dự án"), ("UC06", "UC06 Quản lý bộ kiểm thử"),
     ("UC07", "UC07 Quản lý ca kiểm thử"), ("UC08", "UC08 Tìm kiếm, lọc ca"),
     ("UC09", "UC09 Tạo đợt kiểm thử"), ("UC10", "UC10 Ghi kết quả"),
     ("UC11", "UC11 Đóng đợt"), ("UC12", "UC12 Xem thống kê"), ("UC13", "UC13 Xuất CSV"),
+    ("UC14", "UC14 Xem bảng điều khiển"), ("UC15", "UC15 Xem ma trận hồi quy"),
     ("UC03", "UC03 Quản lý tài khoản"), ("UC05", "UC05 Lưu trữ dự án"),
 ], 600, 90, 70)
 ucs["UC03"] = (ucs["UC03"][0], 600, ucs["UC03"][2] + 30)
 ucs["UC05"] = (ucs["UC05"][0], 600, ucs["UC05"][2] + 30)
-tester_ucs = ["UC01", "UC02", "UC04", "UC06", "UC07", "UC08", "UC09", "UC10", "UC11", "UC12", "UC13"]
+tester_ucs = ["UC01", "UC02", "UC04", "UC06", "UC07", "UC08", "UC09", "UC10", "UC11", "UC12", "UC13", "UC14", "UC15"]
 use_case_diagram(
     "usecase_tong_quat.svg", "Hệ thống TestFlow",
-    {"T": ("Tester", 90, 448), "A": ("Admin", 90, 935)},
+    {"T": ("Tester", 90, 518), "A": ("Admin", 90, 1075)},
     ucs,
     [("T", u) for u in tester_ucs] + [("A", "UC03"), ("A", "UC05")],
     gens=[("A", "T")], width=800,
@@ -277,10 +280,10 @@ use_case_diagram(
           ("create", "steps", "include", -10, -8), ("edit", "steps", "include", -10, 18)],
 )
 
-# UC09–UC13 – Đợt, kết quả, thống kê
+# UC09–UC15 – Đợt, kết quả, thống kê, phân tích hồi quy
 use_case_diagram(
-    "usecase_dot_kiem_thu.svg", "Đợt kiểm thử, kết quả và thống kê",
-    {"T": ("Tester", 80, 330)},
+    "usecase_dot_kiem_thu.svg", "Đợt kiểm thử, kết quả, thống kê và phân tích hồi quy",
+    {"T": ("Tester", 80, 420)},
     {
         "create": ("Tạo đợt kiểm thử", 380, 80),
         "pick": ("Chọn ca cho đợt", 690, 50),
@@ -293,9 +296,14 @@ use_case_diagram(
         "stats": ("Xem thống kê đợt", 380, 555),
         "compare": ("So sánh với đợt trước (thụt lùi, đã sửa)", 690, 520),
         "csv": ("Xuất CSV", 690, 595),
+        "retest": ("Kiểm thử lại các ca lỗi", 690, 200),
+        "dash": ("Xem bảng điều khiển", 380, 660),
+        "matrix": ("Xem ma trận hồi quy", 380, 760),
+        "trend": ("Phân loại xu hướng (thụt lùi, chập chờn)", 690, 760),
     },
-    [("T", u) for u in ["create", "list", "run", "close", "history", "stats"]],
+    [("T", u) for u in ["create", "list", "run", "close", "history", "stats", "dash", "matrix"]],
     rels=[("create", "pick", "include", -10, -8), ("create", "snap", "include", -10, 18),
+          ("retest", "create", "extend", 0, 14), ("matrix", "trend", "include", -10, -8),
           ("record", "run", "extend", 0, -8), ("csv", "stats", "extend", 0, 18), ("stats", "compare", "include", -10, -8)],
 )
 

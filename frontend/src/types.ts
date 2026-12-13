@@ -177,3 +177,55 @@ export interface CaseHistoryItem {
     executedBy: { fullName: string } | null;
   } | null;
 }
+
+/** Xu hướng của một ca qua các đợt (ma trận hồi quy). */
+export type Trend = 'stable-pass' | 'stable-fail' | 'regressed' | 'recovered' | 'flaky' | 'new';
+
+export interface MatrixColumn extends RunStats {
+  id: number;
+  name: string;
+  version: string;
+  status: RunStatus;
+  createdAt: string;
+}
+
+export interface MatrixRow {
+  testCaseId: number | null;
+  code: string;
+  title: string;
+  priority: Priority;
+  cells: (ResultStatus | null)[];
+  trend: Trend;
+  flips: number;
+  passRate: number | null;
+}
+
+export interface Matrix {
+  project: { id: number; name: string };
+  columns: MatrixColumn[];
+  rows: MatrixRow[];
+  summary: { cases: number; flaky: number; regressed: number; stableFail: number };
+}
+
+export interface Dashboard {
+  totals: { projects: number; cases: number; runs: number; openRuns: number };
+  results: Record<ResultStatus, number>;
+  recentRuns: {
+    id: number;
+    name: string;
+    version: string;
+    status: RunStatus;
+    createdAt: string;
+    project: { id: number; name: string };
+    stats: RunStats;
+  }[];
+  regressions: {
+    runCaseId: number;
+    code: string;
+    title: string;
+    priority: Priority;
+    run: { id: number; name: string; version: string };
+    previousRun: { id: number; name: string; version: string };
+    project: { id: number; name: string };
+  }[];
+}

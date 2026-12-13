@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng TestFlow
 
-Tài liệu dành cho **người dùng cuối** (người kiểm thử, trưởng nhóm). Cách cài đặt xem [HUONG_DAN_CHAY.md](../HUONG_DAN_CHAY.md); cách đưa lên mạng xem [TRIEN_KHAI.md](TRIEN_KHAI.md).
+Tài liệu dành cho **người dùng cuối** (người kiểm thử, trưởng nhóm). Cách cài đặt xem [README.md](../README.md); cách đưa lên mạng xem [TRIEN_KHAI.md](TRIEN_KHAI.md).
 
 Phần đầu giải thích khái niệm trong 2 phút. Phần chính là **một ví dụ thực tế đi từ đầu đến cuối**: nhóm BookStore kiểm thử hồi quy trước khi phát hành bản 1.3. Làm theo trên dữ liệu mẫu (`npm run db:seed`) là ra đúng màn hình như ảnh.
 

@@ -23,7 +23,7 @@ Chương này trình bày kết quả cài đặt theo thiết kế ở Chương
 | Git, GitHub | – | Quản lý mã nguồn |
 | Visual Studio Code | – | Trình soạn thảo |
 
-Toàn bộ công cụ miễn phí; không dùng dịch vụ trả phí, đúng mục tiêu chi phí 0 đồng của kế hoạch. Ứng dụng chạy trên localhost, gồm ba tiến trình: cơ sở dữ liệu (cổng 5433), API (cổng 3000) và giao diện (cổng 5173).
+Toàn bộ công cụ miễn phí; không dùng dịch vụ trả phí, đúng mục tiêu chi phí 0 đồng của kế hoạch. Ứng dụng chạy trên localhost, gồm ba tiến trình: cơ sở dữ liệu (cổng 5433), API (cổng 3000) và giao diện (cổng 5173). Kịch bản `start.mjs` khởi động cả ba tiến trình bằng một lệnh `npm start` (hoặc bấm đúp `CHAY_TESTFLOW.bat` trên Windows): tự tạo tệp cấu hình, cài thư viện khi thiếu, đồng bộ cấu trúc CSDL, nạp dữ liệu mẫu nếu CSDL còn trống và mở trình duyệt.
 
 ### 3.1.2. Tổ chức mã nguồn
 
@@ -38,9 +38,9 @@ Mã nguồn quản lý bằng Git, đặt trên GitHub, chia thành bốn phần
 | `backend/src/projects`, `suites`, `test-cases` | Dự án, bộ kiểm thử, ca và bước |
 | `backend/src/runs` | Đợt kiểm thử, ghi kết quả, thống kê và xuất CSV |
 | `backend/src/common` | Guard xác thực, phân quyền; decorator; phân trang; bộ lọc lỗi CSDL |
-| `backend/test` | Kiểm thử API TS-01…TS-44 |
+| `backend/test` | Kiểm thử API TS-01…TS-47 |
 | `backend/scripts` | Khởi động CSDL nhúng, đo hiệu năng, sao lưu và phục hồi |
-| `frontend/src/pages` | 10 trang giao diện |
+| `frontend/src/pages` | 12 trang giao diện |
 | `frontend/src/components` | Bố cục chung, thành phần giao diện dùng lại |
 | `e2e/tests` | 3 luồng E2E và kịch bản chụp màn hình bằng Playwright |
 | `docs` | Báo cáo, sơ đồ, ảnh giao diện, kết quả kiểm thử |
@@ -78,7 +78,7 @@ Thông báo lỗi trả về bằng tiếng Việt và hiển thị nguyên văn
 
 ### 3.2.2. Tài khoản và phân quyền
 
-Màn hình đăng nhập (Hình 3.1) hiển thị tài khoản demo. Admin quản lý tài khoản tại màn hình Tài khoản (Hình 3.2): tạo tài khoản, đổi vai trò, đặt lại mật khẩu, khoá hoặc mở khoá. Admin không thể tự khoá hoặc tự hạ quyền chính mình, để hệ thống luôn còn người quản trị. Mật khẩu băm bằng bcrypt 10 vòng; API không bao giờ trả trường `passwordHash`.
+Màn hình đăng nhập (Hình 3.1) hiển thị tài khoản demo; ô mật khẩu có nút Hiện/Ẩn để người dùng kiểm tra lại điều vừa gõ. Admin quản lý tài khoản tại màn hình Tài khoản (Hình 3.2): tạo tài khoản, đổi vai trò, đặt lại mật khẩu, khoá hoặc mở khoá. Admin không thể tự khoá hoặc tự hạ quyền chính mình, để hệ thống luôn còn người quản trị. Mật khẩu băm bằng bcrypt 10 vòng; API không bao giờ trả trường `passwordHash`.
 
 ![Màn hình đăng nhập](../screenshots/01-dang-nhap.png)
 
@@ -197,13 +197,35 @@ Ngay dưới phần tổng hợp là mục **So với đợt trước**, phục 
 
 Nút "Xuất CSV" tải về tệp gồm phần thông tin đợt, số liệu tổng hợp và bảng từng ca (mã, tên, độ ưu tiên, trạng thái, kết quả thực tế, ghi chú, người thực hiện, thời điểm). Tệp mã hoá UTF-8 có BOM để Excel trên Windows hiển thị đúng tiếng Việt; mọi ô được bọc ngoặc kép theo RFC 4180 nên nội dung có dấu phẩy hoặc xuống dòng không làm vỡ cột. Vì API yêu cầu token, giao diện tải tệp bằng `fetch` kèm header rồi tạo liên kết tải xuống, thay vì dùng thẻ liên kết thông thường.
 
-### 3.2.8. Tài liệu API
+### 3.2.8. Bảng điều khiển, ma trận hồi quy và kiểm thử lại
 
-API được mô tả tự động bằng Swagger tại `/api/docs` (Hình 3.13), gồm 30 API chia theo nhóm, cho phép đăng nhập và thử gọi trực tiếp. Danh sách đầy đủ ở Bảng 2.12.
+Ba chức năng FR06.4–FR06.6 giúp người dùng theo dõi hồi quy qua nhiều phiên bản thay vì chỉ từng cặp đợt. Chúng chỉ đọc dữ liệu đã có (bản chụp và kết quả), nên không cần thêm bảng mới; phần xử lý nằm trong `InsightsService` và hàm thuần `buildMatrix`.
+
+**Bảng điều khiển** (Hình 3.13) là trang đầu tiên sau khi đăng nhập. Phần trên là các thẻ số liệu: số dự án, ca, đợt, đợt đang mở và số ca thụt lùi cần xử lý. Khối "Ca thụt lùi cần xử lý" so sánh đợt đã đóng mới nhất của mỗi dự án với đợt liền trước, dùng lại hàm `compareRuns` của mục 3.2.7; biểu đồ vành khuyên thể hiện tỉ lệ các trạng thái của toàn bộ kết quả đã ghi; bảng cuối liệt kê các đợt gần đây kèm thanh tỉ lệ kết quả. Biểu đồ được vẽ bằng SVG thuần, không thêm thư viện.
+
+![Bảng điều khiển](../screenshots/13-bang-dieu-khien.png)
+
+*Hình 3.13. Bảng điều khiển: số liệu tổng, ca thụt lùi cần xử lý và đợt gần đây*
+
+**Ma trận hồi quy** (Hình 3.14) đặt các ca theo hàng và tối đa 8 đợt gần nhất theo cột, mỗi ô tô màu theo trạng thái của ca trong đợt; ô gạch chéo là ca không nằm trong đợt. Phía trên là biểu đồ xu hướng: cột chồng thể hiện số ca theo trạng thái, đường xanh thể hiện tỷ lệ đạt của từng phiên bản. Mỗi ca được phân loại xu hướng theo BR17: thụt lùi, đã sửa, ổn định, luôn lỗi hoặc chập chờn (đổi qua lại Đạt/Không đạt từ 3 lần trở lên). Ca chập chờn thường là dấu hiệu ca kiểm thử mô tả chưa rõ hoặc lỗi phụ thuộc môi trường, rất khó nhận ra khi chỉ xem từng đợt riêng lẻ. Các thẻ phía trên bảng đồng thời là bộ lọc nhanh. Ca được ghép giữa các đợt theo ca gốc, ca gốc đã bị xoá thì ghép theo mã ca, giống phép so sánh với đợt trước.
+
+![Ma trận hồi quy](../screenshots/14-ma-tran-hoi-quy.png)
+
+*Hình 3.14. Ma trận hồi quy của dự án BookStore qua ba phiên bản*
+
+**Kiểm thử lại ca lỗi** (Hình 3.15): trên màn hình thống kê, nút "Kiểm thử lại N ca lỗi" mở màn hình tạo đợt với đúng các ca Không đạt hoặc Bị chặn của đợt đó được chọn sẵn, điền sẵn tên đợt và phiên bản. Người dùng chỉ cần đổi phiên bản thành bản vá rồi tạo đợt. Đây là thao tác lặp lại nhiều nhất sau khi lập trình viên sửa lỗi; tạo đợt vẫn đi qua API và quy tắc như mọi đợt khác (BR05, BR10, BR11).
+
+![Kiểm thử lại ca lỗi](../screenshots/15-kiem-thu-lai.png)
+
+*Hình 3.15. Tạo đợt kiểm thử lại với các ca lỗi của đợt bản 1.0 được chọn sẵn*
+
+### 3.2.9. Tài liệu API
+
+API được mô tả tự động bằng Swagger tại `/api/docs` (Hình 3.16), gồm 32 API chia theo nhóm, cho phép đăng nhập và thử gọi trực tiếp. Danh sách đầy đủ ở Bảng 2.12.
 
 ![Tài liệu API Swagger](../screenshots/12-swagger.png)
 
-*Hình 3.13. Tài liệu API tự sinh bằng Swagger*
+*Hình 3.16. Tài liệu API tự sinh bằng Swagger*
 
 ## 3.3. Dữ liệu mẫu và kịch bản demo
 
@@ -237,13 +259,14 @@ Giữa đợt 1.1 và 1.2, ca TC_LOGIN_02 được viết thêm bước thứ t�
 
 Kịch bản demo khoảng 5 phút, bám theo luồng chính của đề tài:
 
-1. Đăng nhập Tester; mở dự án BookStore, giới thiệu bộ và ca, tìm kiếm "LOGIN", lọc độ ưu tiên.
+1. Đăng nhập Tester; bảng điều khiển hiện ngay ca thụt lùi TC_LOGIN_02; mở dự án BookStore, giới thiệu bộ và ca, tìm kiếm "LOGIN", lọc độ ưu tiên.
 2. Mở ca TC_LOGIN_02: chỉ ra các bước và bảng lịch sử kết quả qua ba đợt (Đạt → Không đạt → Đạt).
 3. Tạo đợt mới phiên bản 1.3 với các ca Nghiêm trọng.
 4. Ghi một ca Không đạt nhưng bỏ trống mô tả để thấy hệ thống từ chối, sau đó nhập kết quả thực tế và lưu.
 5. Mở ca gốc, thêm một bước và lưu; quay lại đợt vừa tạo để chứng minh bản chụp vẫn giữ số bước cũ.
-6. Đóng đợt, mở thống kê; mở thống kê đợt bản 1.1 để thấy mục So với đợt trước chỉ ra ca thụt lùi TC_LOGIN_02; xuất CSV và mở bằng Excel.
-7. Đăng nhập Admin: khoá tài khoản Tester và chứng minh phiên của Tester bị từ chối ngay; thử gọi API quản lý tài khoản bằng Tester để thấy mã 403.
+6. Đóng đợt, mở thống kê; mở thống kê đợt bản 1.1 để thấy mục So với đợt trước chỉ ra ca thụt lùi TC_LOGIN_02; xuất CSV và mở bằng Excel; bấm "Kiểm thử lại ca lỗi" để tạo đợt chỉ gồm các ca lỗi.
+7. Mở ma trận hồi quy của BookStore: biểu đồ xu hướng tỷ lệ đạt và trạng thái từng ca qua các phiên bản.
+8. Đăng nhập Admin: khoá tài khoản Tester và chứng minh phiên của Tester bị từ chối ngay; thử gọi API quản lý tài khoản bằng Tester để thấy mã 403.
 
 ## 3.4. Kiểm thử
 
@@ -255,15 +278,15 @@ TestFlow được kiểm thử tự động ở ba mức (Bảng 3.5). Cả ba b
 
 | Mức | Công cụ | Phạm vi | Số lượng | Lệnh |
 | --- | --- | --- | --- | --- |
-| Unit test | Jest | AuthService, RolesGuard, công thức thống kê, so sánh hai đợt; không cần CSDL | 12 | `npm test` |
-| Kiểm thử API | Jest, Supertest | Toàn bộ chuỗi Guard, Pipe, Service trên CSDL PostgreSQL thật | 44 (TS-01…TS-44) | `npm run test:e2e` |
+| Unit test | Jest | AuthService, RolesGuard, công thức thống kê, so sánh hai đợt, ma trận hồi quy; không cần CSDL | 15 | `npm test` |
+| Kiểm thử API | Jest, Supertest | Toàn bộ chuỗi Guard, Pipe, Service trên CSDL PostgreSQL thật | 47 (TS-01…TS-47) | `npm run test:e2e` |
 | Kiểm thử đầu cuối | Playwright, Chromium | Ba luồng nghiệp vụ trên trình duyệt thật | 3 (E2E-01…E2E-03) | `npm test` trong `e2e` |
 
 Mỗi bộ kiểm thử API và E2E tự tạo dữ liệu riêng (dự án có tên kèm dấu thời gian) và dọn dẹp sau khi chạy, nên không phụ thuộc vào thứ tự và không làm hỏng dữ liệu demo.
 
 ### 3.4.2. Kết quả kiểm thử API
 
-Bảng 3.6 liệt kê 44 tình huống kiểm thử API. Lần chạy ngày 20/11/2026: **44/44 đạt**, cùng 12/12 unit test đạt. Nhật ký chạy đầy đủ lưu tại `docs/ket-qua/kiem-thu-tu-dong.txt`.
+Bảng 3.6 liệt kê 47 tình huống kiểm thử API. Lần chạy lại toàn bộ ngày 13/12/2026 trên phiên bản nộp: **47/47 đạt**, cùng 15/15 unit test đạt. Nhật ký chạy đầy đủ lưu tại `docs/ket-qua/kiem-thu-tu-dong.txt`.
 
 *Bảng 3.6. Tình huống kiểm thử API và kết quả*
 
@@ -313,12 +336,15 @@ Bảng 3.6 liệt kê 44 tình huống kiểm thử API. Lần chạy ngày 20/1
 | TS-42 | Gọi API đợt không có token | 401 | Đạt |
 | TS-43 | Dự án đã lưu trữ | Không tạo đợt được, vẫn xem được lịch sử | Đạt |
 | TS-44 | So sánh với đợt trước | Chỉ ra đúng ca thụt lùi, ca đã sửa; đợt đầu tiên không có so sánh | Đạt |
+| TS-45 | Ma trận hồi quy | Đủ đợt theo thứ tự thời gian, đúng trạng thái và xu hướng từng ca; dự án không tồn tại → 404 | Đạt |
+| TS-46 | Bảng điều khiển | Đúng số liệu tổng; chỉ ra ca thụt lùi ở đợt đã đóng mới nhất | Đạt |
+| TS-47 | Gọi bảng điều khiển, ma trận không có token | 401 | Đạt |
 
 Các tình huống bao phủ đủ tám trường hợp kiểm thử trọng tâm của kế hoạch: truy cập vượt quyền (TS-10…TS-12), tạo ca thiếu trường (TS-18, TS-19), lưu kết quả không hợp lệ (TS-35, TS-36), sửa ca gốc sau khi tạo đợt (TS-31), sửa kết quả của đợt đã đóng (TS-41), thống kê khi chưa có kết quả (TS-33), xuất CSV có dấu tiếng Việt (TS-38) và lưu trữ dự án mà vẫn giữ lịch sử (TS-43).
 
 ### 3.4.3. Kết quả kiểm thử đầu cuối
 
-Ba luồng E2E chạy trên trình duyệt Chromium với độ phân giải 1440×900, thao tác như người dùng thật: nhập liệu, bấm nút, xác nhận hộp thoại, tải tệp (Bảng 3.7). Lần chạy ngày 20/11/2026: **3/3 đạt** (nhật ký: `docs/ket-qua/e2e-playwright.txt`).
+Ba luồng E2E chạy trên trình duyệt Chromium với độ phân giải 1440×900, thao tác như người dùng thật: nhập liệu, bấm nút, xác nhận hộp thoại, tải tệp (Bảng 3.7). Lần chạy lại ngày 13/12/2026: **3/3 đạt** (nhật ký: `docs/ket-qua/e2e-playwright.txt`).
 
 *Bảng 3.7. Ba luồng kiểm thử đầu cuối*
 
@@ -326,7 +352,7 @@ Ba luồng E2E chạy trên trình duyệt Chromium với độ phân giải 144
 | --- | --- | --- | --- |
 | E2E-01 | Đăng nhập và tạo ca | Đăng nhập sai bị từ chối; gửi biểu mẫu trống hiện lỗi tiếng Việt; tạo ca 2 bước; mã ca tự viết hoa | Đạt |
 | E2E-02 | Tạo đợt và ghi kết quả | Tạo đợt 3 ca; Không đạt thiếu mô tả bị từ chối; ghi Không đạt, Đạt, tiến độ tăng đúng; sửa ca gốc thêm bước; lịch sử ghi "(hiện 3)"; bản chụp trong đợt vẫn 2 bước | Đạt |
-| E2E-03 | Đóng đợt, thống kê, CSV | Đóng đợt qua hộp thoại xác nhận; ô nhập bị khoá; tỷ lệ đạt 50,0%, tiến độ 2/3; đợt đầu tiên báo chưa có đợt trước để so sánh; tải CSV đúng tên tệp, có BOM, đúng nội dung tiếng Việt | Đạt |
+| E2E-03 | Đóng đợt, thống kê, CSV, kiểm thử lại | Đóng đợt qua hộp thoại xác nhận; ô nhập bị khoá; tỷ lệ đạt 50,0%, tiến độ 2/3; đợt đầu tiên báo chưa có đợt trước để so sánh; tải CSV đúng tên tệp, có BOM, đúng nội dung tiếng Việt; nút "Kiểm thử lại 1 ca lỗi" mở màn hình tạo đợt với đúng ca Không đạt được chọn sẵn | Đạt |
 
 Trong quá trình viết kiểm thử E2E đã phát hiện và sửa hai lỗi giao diện: chấm trạng thái trong danh sách ca bị kéo dài thành thanh ngang do xung đột độ ưu tiên CSS, và tiêu đề các cột số căn trái trong khi số căn phải. Hai lỗi này không ảnh hưởng chức năng nhưng cho thấy giá trị của việc kiểm tra trên trình duyệt thật.
 
@@ -370,11 +396,11 @@ Kết quả: **phục hồi thành công**, đáp ứng tiêu chí "một lần 
 
 | Mục tiêu | Chỉ tiêu | Kết quả đạt được | Đánh giá |
 | --- | --- | --- | --- |
-| Nhóm chức năng | 6 nhóm | 6/6 nhóm hoạt động, 20 yêu cầu chức năng | Đạt |
+| Nhóm chức năng | 6 nhóm | 6/6 nhóm hoạt động, 23 yêu cầu chức năng | Đạt |
 | Vai trò | 2 vai trò, kiểm tra quyền tại backend | Admin, Tester; Guard toàn cục; TS-10…TS-12 | Đạt |
 | Bảo toàn lịch sử | Sửa, xoá ca gốc không đổi đợt cũ | Bản chụp; TS-31, TS-32, E2E-02 | Đạt |
 | Dữ liệu mẫu | 2 dự án, ≥ 30 ca, 3 đợt | 2 dự án, 34 ca, 3 đợt | Đạt |
-| Tình huống kiểm thử | ≥ 30 | 44 tình huống API, 12 unit test | Đạt |
+| Tình huống kiểm thử | ≥ 30 | 47 tình huống API, 15 unit test | Đạt |
 | Luồng E2E | 3 | 3 luồng Playwright | Đạt |
 | Hiệu năng | p95 < 1 s, 1.000 ca, 5 người dùng | p95 = 33 ms | Đạt |
 | Sao lưu, phục hồi | 1 lần thử thành công | Thành công, dữ liệu khớp mã băm | Đạt |
@@ -392,4 +418,4 @@ Kết quả: **phục hồi thành công**, đáp ứng tiêu chí "một lần 
 
 ## Kết luận chương 3
 
-Chương 3 đã trình bày kết quả cài đặt đầy đủ sáu nhóm chức năng theo thiết kế, với 10 màn hình giao diện và 30 API, trong đó phép so sánh với đợt trước tự động chỉ ra ca thụt lùi. Cơ chế bảo toàn lịch sử bằng bản chụp, khoá đợt đã đóng và lưu trữ dự án được cài đặt và kiểm chứng bằng cả kiểm thử API lẫn kiểm thử đầu cuối. Sản phẩm đạt 44/44 tình huống kiểm thử API, 12/12 unit test, 3/3 luồng E2E; p95 của API danh sách là 33 ms với 1.000 ca và 5 người dùng đồng thời; thử phục hồi CSDL thành công. Hạn chế chính là chưa đánh giá với người dùng thực tế, được nêu rõ để không trình bày như kết quả đã đạt.
+Chương 3 đã trình bày kết quả cài đặt đầy đủ sáu nhóm chức năng theo thiết kế, với 12 màn hình giao diện và 32 API, trong đó phép so sánh với đợt trước, bảng điều khiển và ma trận hồi quy tự động chỉ ra ca thụt lùi, ca chập chờn qua nhiều phiên bản. Cơ chế bảo toàn lịch sử bằng bản chụp, khoá đợt đã đóng và lưu trữ dự án được cài đặt và kiểm chứng bằng cả kiểm thử API lẫn kiểm thử đầu cuối. Sản phẩm đạt 47/47 tình huống kiểm thử API, 15/15 unit test, 3/3 luồng E2E; p95 của API danh sách là 33 ms với 1.000 ca và 5 người dùng đồng thời; thử phục hồi CSDL thành công. Hạn chế chính là chưa đánh giá với người dùng thực tế, được nêu rõ để không trình bày như kết quả đã đạt.

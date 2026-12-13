@@ -57,6 +57,11 @@ export default function RunReportPage() {
           <Link className="btn ghost" to={`/runs/${run.id}`}>
             Về đợt kiểm thử
           </Link>
+          {report.counts.FAILED + report.counts.BLOCKED > 0 && !run.project.isArchived && (
+            <Link className="btn ghost" to={`/projects/${run.project.id}/runs/new?retest=${run.id}`}>
+              Kiểm thử lại {report.counts.FAILED + report.counts.BLOCKED} ca lỗi
+            </Link>
+          )}
           <button className="btn primary" onClick={exportCsv} disabled={busy}>
             {busy ? 'Đang xuất…' : 'Xuất CSV'}
           </button>

@@ -2,7 +2,7 @@
 # xuất PDF cho slide bằng PowerPoint. Cần cài Microsoft Office.
 # Chạy: npm run pdf   (hoặc: powershell -ExecutionPolicy Bypass -File export-pdf.ps1)
 $ErrorActionPreference = 'Stop'
-$out = Resolve-Path (Join-Path $PSScriptRoot '..\..\HO_SO_NOP')
+$out = if ($env:HO_SO_NOP) { Resolve-Path $env:HO_SO_NOP } else { Resolve-Path (Join-Path $PSScriptRoot '..\..\..\HO_SO_NOP') }
 
 $word = New-Object -ComObject Word.Application
 $word.Visible = $false

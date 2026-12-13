@@ -5,16 +5,15 @@ import { AppModule } from './app.module';
 import { setupApp } from './setup-app';
 
 async function bootstrap() {
-  // Máy chủ triển khai (Render…) cấp biến môi trường trực tiếp, không có tệp .env.
+  // Đọc cấu hình từ backend/.env (start.mjs tự tạo từ .env.example).
   try {
     process.loadEnvFile?.('.env');
   } catch {}
   const app = await NestFactory.create(AppModule);
   setupApp(app);
-  // CORS_ORIGIN có thể chứa nhiều địa chỉ, cách nhau bằng dấu phẩy.
   app.enableCors({
     origin: (process.env.CORS_ORIGIN ?? 'http://localhost:5173').split(',').map((o) => o.trim()),
-    exposedHeaders: ['Content-Disposition'], // để giao diện đọc được tên tệp CSV khi khác tên miền
+    exposedHeaders: ['Content-Disposition'], // để giao diện đọc được tên tệp CSV
   });
 
   const config = new DocumentBuilder()

@@ -230,10 +230,41 @@ describe('TestFlow API – đợt kiểm thử, kết quả, thống kê', () =>
       const s0 = (await api().get(`/api/runs/${first.id}/stats`).set(as(tester)).expect(200)).body;
       expect(s0.comparison).toBeNull();
     });
+
+    it('TS-45 ma trận hồi quy: đủ các đợt theo thứ tự thời gian, đúng trạng thái và xu hướng từng ca', async () => {
+      const m = (await api().get(`/api/projects/${projectId}/matrix`).set(as(tester)).expect(200)).body;
+      const versions = m.columns.map((c: any) => c.version);
+      expect(versions.slice(-2)).toEqual(['2.0.0', '3.0.0']);
+      const row = (code: string) => m.rows.find((r: any) => r.code === code);
+      expect(row('RUN_01').cells.slice(-2)).toEqual(['PASSED', 'FAILED']);
+      expect(row('RUN_01').trend).toBe('regressed');
+      expect(row('RUN_02').trend).toBe('recovered');
+      expect(m.summary.cases).toBe(m.rows.length);
+      await api().get('/api/projects/999999/matrix').set(as(tester)).expect(404);
+    });
+
+    it('TS-46 bảng điều khiển: số liệu tổng và ca thụt lùi ở đợt đã đóng mới nhất của dự án', async () => {
+      // Chốt đợt 3.0.0 để bảng điều khiển so sánh nó với đợt 2.0.0.
+      const latest = (await api().get(`/api/projects/${projectId}/runs`).set(as(tester))).body.items[0];
+      expect(latest.version).toBe('3.0.0');
+      await api().patch(`/api/runs/${latest.id}/close`).set(as(tester)).expect(200);
+      const d =(await api().get('/api/dashboard').set(as(tester)).expect(200)).body;
+      expect(d.totals.projects).toBeGreaterThanOrEqual(2);
+      expect(d.totals.runs).toBeGreaterThanOrEqual(3);
+      expect(d.recentRuns.length).toBeGreaterThan(0);
+      const mine = d.regressions.filter((r: any) => r.project.id === projectId);
+      expect(mine.map((r: any) => r.code)).toEqual(['RUN_01']);
+      expect(mine[0].previousRun.version).toBe('2.0.0');
+    });
   });
 
   describe('Quyền và lưu trữ', () => {
     it('TS-42 không có token gọi API đợt → 401', () => api().get(`/api/projects/${projectId}/runs`).expect(401));
+
+    it('TS-47 không có token gọi bảng điều khiển, ma trận → 401', async () => {
+      await api().get('/api/dashboard').expect(401);
+      await api().get(`/api/projects/${projectId}/matrix`).expect(401);
+    });
 
     it('TS-43 dự án đã lưu trữ: không tạo đợt được nhưng vẫn xem được lịch sử', async () => {
       await api().patch(`/api/projects/${projectId}/archive`).set(as(admin)).expect(200);

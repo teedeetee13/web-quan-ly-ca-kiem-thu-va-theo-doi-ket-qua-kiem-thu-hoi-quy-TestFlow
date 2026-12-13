@@ -65,6 +65,9 @@ export default function ProjectDetailPage() {
           <p className="muted">{project?.description}</p>
         </div>
         <div className="row-actions">
+        <Link className="btn ghost" to={`/projects/${projectId}/matrix`}>
+          Ma trận hồi quy
+        </Link>
         <Link className="btn ghost" to={`/projects/${projectId}/runs`}>
           Đợt kiểm thử ({project?._count.runs ?? 0})
         </Link>

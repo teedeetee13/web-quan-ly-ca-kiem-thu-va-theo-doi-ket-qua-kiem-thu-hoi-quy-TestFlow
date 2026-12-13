@@ -1,5 +1,5 @@
-/** Địa chỉ API: mặc định /api (Vite chuyển tiếp khi chạy máy); khi triển khai đặt VITE_API_BASE. */
-const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, '') ?? '/api';
+/** Địa chỉ API: Vite chuyển tiếp /api sang backend cổng 3000. */
+const API_BASE = '/api';
 
 const TOKEN_KEY = 'testflow.token';
 
@@ -35,19 +35,30 @@ export async function api<T>(
     if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
   }
   const token = tokenStore.get();
-  const res = await fetch(`${API_BASE}${path}${qs.size ? `?${qs}` : ''}`, {
-    method,
-    headers: {
-      ...(opts.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}${qs.size ? `?${qs}` : ''}`, {
+      method,
+      headers: {
+        ...(opts.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+    });
+  } catch {
+    throw new ApiError(0, [
+      'Không kết nối được tới máy chủ. Hãy kiểm tra cửa sổ chạy TestFlow (CHAY_TESTFLOW.bat / npm start) vẫn đang mở.',
+    ]);
+  }
 
   const data = await res.json().catch(() => null);
   if (!res.ok) {
     if (res.status === 401 && token) onUnauthorized();
-    const msg = data?.message ?? `Lỗi ${res.status}`;
+    const fallback =
+      res.status >= 500
+        ? `Máy chủ API chưa sẵn sàng hoặc gặp lỗi (${res.status}). Kiểm tra lại backend và PostgreSQL.`
+        : `Lỗi ${res.status}`;
+    const msg = data?.message ?? fallback;
     throw new ApiError(res.status, Array.isArray(msg) ? msg : [msg]);
   }
   return data as T;

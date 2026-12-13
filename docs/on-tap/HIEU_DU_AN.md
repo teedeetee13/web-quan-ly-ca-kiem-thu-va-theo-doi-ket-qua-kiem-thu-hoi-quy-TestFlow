@@ -17,7 +17,7 @@ Trình duyệt (React, cổng 5173)  ──HTTP + JSON──▶  API (NestJS, c�
 ```
 
 - **Ý chính:** trình duyệt **không bao giờ** nói chuyện trực tiếp với CSDL. Mọi thứ đi qua API, nên mọi luật (phân quyền, kiểm tra dữ liệu) đặt ở API là chặn được hết.
-- **Chỉ vào đâu:** 3 terminal trong [HUONG_DAN_CHAY.md](../../HUONG_DAN_CHAY.md) chính là 3 tầng này. Vite chuyển `/api` sang backend ở [vite.config.ts:9](../../frontend/vite.config.ts).
+- **Chỉ vào đâu:** 3 terminal trong [README.md](../../README.md) chính là 3 tầng này. Vite chuyển `/api` sang backend ở [vite.config.ts:9](../../frontend/vite.config.ts).
 - **Tại sao tách frontend/backend?** Frontend chạy trên máy người dùng nên **ai cũng sửa được** (F12). Thứ gì cần tin cậy phải ở backend.
 
 ### 1.2. HTTP: yêu cầu và phản hồi

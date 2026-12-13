@@ -1,4 +1,4 @@
-import { FormEvent, ReactNode, useEffect } from 'react';
+import { FormEvent, InputHTMLAttributes, ReactNode, useEffect, useState } from 'react';
 import { ApiError } from '../api';
 import { PRIORITY_LABEL, RUN_STATUS_LABEL, STATUS_LABEL } from '../labels';
 import type { Priority, ResultStatus, RunStats, RunStatus } from '../types';
@@ -119,6 +119,25 @@ export function StatusBadge({ value }: { value: ResultStatus }) {
 
 export function RunStatusBadge({ value }: { value: RunStatus }) {
   return <span className={`badge ${value === 'OPEN' ? 'blue' : 'gray'}`}>{RUN_STATUS_LABEL[value]}</span>;
+}
+
+/** Ô mật khẩu có nút Hiện/Ẩn để người dùng kiểm tra lại điều vừa gõ. */
+export function PasswordInput(props: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="pw-wrap">
+      <input {...props} type={show ? 'text' : 'password'} />
+      <button
+        type="button"
+        className="pw-toggle"
+        onClick={() => setShow((v) => !v)}
+        aria-label={show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+        title={show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+      >
+        {show ? 'Ẩn' : 'Hiện'}
+      </button>
+    </div>
+  );
 }
 
 /** Thanh tỉ lệ kết quả theo trạng thái; độ dài mỗi đoạn = số ca / tổng. */

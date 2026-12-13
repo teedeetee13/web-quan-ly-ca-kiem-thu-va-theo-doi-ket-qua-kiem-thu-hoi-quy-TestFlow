@@ -13,9 +13,10 @@ const shot = (page: Page, name: string, fullPage = false) =>
 async function login(page: Page, email: string, password: string) {
   await page.goto('/login');
   await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Mật khẩu').fill(password);
+  // Chỉ lấy ô nhập: nút "Hiện mật khẩu" cạnh ô cũng chứa chữ "mật khẩu".
+  await page.getByRole('textbox', { name: /^Mật khẩu/ }).fill(password);
   await page.getByRole('button', { name: 'Đăng nhập' }).click();
-  await expect(page.getByRole('heading', { name: 'Dự án', exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/dashboard$/);
 }
 
 let login02Id: number;
@@ -37,7 +38,16 @@ test('chụp màn hình giao diện', async ({ page }) => {
   await shot(page, '01-dang-nhap');
 
   await login(page, 'admin@testflow.local', 'Admin@123');
+  await expect(page.locator('.kpi').first()).toBeVisible();
+  await shot(page, '13-bang-dieu-khien', true);
+
+  await page.goto('/projects');
+  await expect(page.locator('.card').first()).toBeVisible();
   await shot(page, '02-danh-sach-du-an');
+
+  await page.goto('/projects/1/matrix');
+  await expect(page.locator('.matrix tbody tr').first()).toBeVisible();
+  await shot(page, '14-ma-tran-hoi-quy', true);
 
   await page.goto('/projects/1');
   await expect(page.locator('.table tbody tr').first()).toBeVisible();
@@ -77,11 +87,16 @@ test('chụp màn hình giao diện', async ({ page }) => {
   await page.evaluate(() => window.scrollTo(0, 0));
   await shot(page, '09-dot-da-dong');
 
-  // Đợt 1.1: so với 1.0 có một ca thụt lùi (TC_LOGIN_02) và một ca đã sửa (TC_PAY_04).
+  // Đợt 1.1: so với 1.0 có một ca thụt lùi (TC_LOGIN_02) và hai ca đã sửa (TC_PAY_04, TC_SEARCH_05).
   await page.goto('/runs/2/report');
   await expect(page.locator('.compare tbody tr').first()).toBeVisible();
   await shot(page, '10-thong-ke', true);
   await page.locator('.compare').screenshot({ path: path.join(OUT, '10b-so-sanh-dot-truoc.png') });
+
+  // Kiểm thử lại các ca lỗi của đợt 1.0 (2 Không đạt, 1 Bị chặn).
+  await page.goto('/projects/1/runs/new?retest=1');
+  await expect(page.getByText('Kiểm thử lại: đã chọn sẵn')).toBeVisible();
+  await shot(page, '15-kiem-thu-lai');
 
   await page.goto('/users');
   await expect(page.locator('.table tbody tr')).toHaveCount(3);

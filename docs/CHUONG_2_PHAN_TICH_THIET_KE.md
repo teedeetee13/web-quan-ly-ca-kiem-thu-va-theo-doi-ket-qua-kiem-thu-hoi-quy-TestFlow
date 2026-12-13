@@ -23,7 +23,7 @@ Phiên bản học phần áp dụng cho một nhóm dùng chung dữ liệu, ch
 
 ### 2.1.2. Yêu cầu chức năng
 
-Sáu nhóm chức năng của đề cương được chi tiết hoá thành 20 yêu cầu (Bảng 2.2). Cột Tác nhân ghi tác nhân thấp nhất được phép; Admin dùng được mọi chức năng của Tester.
+Sáu nhóm chức năng của đề cương được chi tiết hoá thành 23 yêu cầu (Bảng 2.2). Cột Tác nhân ghi tác nhân thấp nhất được phép; Admin dùng được mọi chức năng của Tester.
 
 *Bảng 2.2. Yêu cầu chức năng*
 
@@ -51,10 +51,13 @@ Sáu nhóm chức năng của đề cương được chi tiết hoá thành 20 y
 | **FR05** | **Kết quả kiểm thử** | |
 | FR05.1 | Ghi trạng thái (Chưa chạy, Đạt, Không đạt, Bị chặn), kết quả thực tế, ghi chú | Tester |
 | FR05.2 | Xem lịch sử kết quả của một ca qua các đợt | Tester |
-| **FR06** | **Thống kê và xuất CSV** | |
+| **FR06** | **Thống kê, xuất CSV và phân tích hồi quy** | |
 | FR06.1 | Thống kê đợt: số lượng theo trạng thái, tiến độ, tỷ lệ đạt | Tester |
 | FR06.2 | Xuất kết quả đợt ra CSV, mở bằng Excel không lỗi dấu tiếng Việt | Tester |
 | FR06.3 | So sánh đợt với đợt liền trước: chỉ ra ca thụt lùi, ca đã sửa, ca vẫn lỗi | Tester |
+| FR06.4 | Bảng điều khiển: số liệu tổng, biểu đồ kết quả, đợt gần đây, ca thụt lùi ở đợt đã đóng mới nhất | Tester |
+| FR06.5 | Ma trận hồi quy: trạng thái từng ca qua các đợt gần nhất, biểu đồ xu hướng tỷ lệ đạt, phân loại ca thụt lùi, chập chờn | Tester |
+| FR06.6 | Tạo đợt kiểm thử lại chỉ gồm các ca Không đạt hoặc Bị chặn của một đợt | Tester |
 
 ### 2.1.3. Sơ đồ phân cấp chức năng
 
@@ -86,6 +89,7 @@ Hình 2.1 phân rã hệ thống thành 6 nhóm chức năng, tương ứng FR01
 | BR14 | Kết quả Không đạt hoặc Bị chặn bắt buộc có kết quả thực tế hoặc ghi chú |
 | BR15 | Tỷ lệ đạt = Đạt / (Đạt + Không đạt); mẫu số bằng 0 thì hiển thị "chưa có dữ liệu" |
 | BR16 | So sánh với đợt liền trước trong cùng dự án: **thụt lùi** là trước Đạt nay Không đạt; **đã sửa** là trước Không đạt nay Đạt. Ca được ghép theo ca gốc; ca gốc đã bị xoá thì ghép theo mã ca |
+| BR17 | Ma trận hồi quy xét tối đa 8 đợt gần nhất; chỉ kết quả Đạt/Không đạt dùng để phân loại: **chập chờn** khi đổi qua lại từ 3 lần trở lên, **thụt lùi** khi lần gần nhất Không đạt sau khi từng Đạt, **đã sửa** khi lần gần nhất Đạt sau khi từng Không đạt |
 
 ### 2.1.5. Yêu cầu phi chức năng
 
@@ -137,9 +141,9 @@ Quan hệ giữa các Use Case dùng hai ký hiệu:
 
 ![Phân rã Use Case đợt kiểm thử, kết quả và thống kê](diagrams/usecase_dot_kiem_thu.svg)
 
-*Hình 2.6. Phân rã Use Case đợt kiểm thử, kết quả và thống kê (UC09–UC13)*
+*Hình 2.6. Phân rã Use Case đợt kiểm thử, kết quả, thống kê và phân tích hồi quy (UC09–UC15)*
 
-Ở Hình 2.5, tạo và sửa ca luôn gồm quản lý các bước vì một ca phải có ít nhất một bước (BR08). Ở Hình 2.6, tạo đợt luôn gồm chọn ca và lưu bản chụp (BR11); xem thống kê luôn gồm so sánh với đợt trước (BR16); xuất CSV là phần mở rộng tuỳ chọn của xem thống kê.
+Ở Hình 2.5, tạo và sửa ca luôn gồm quản lý các bước vì một ca phải có ít nhất một bước (BR08). Ở Hình 2.6, tạo đợt luôn gồm chọn ca và lưu bản chụp (BR11); xem thống kê luôn gồm so sánh với đợt trước (BR16); xuất CSV là phần mở rộng tuỳ chọn của xem thống kê; kiểm thử lại các ca lỗi là một cách tạo đợt mở rộng (chọn sẵn ca Không đạt, Bị chặn); xem ma trận hồi quy luôn gồm phân loại xu hướng từng ca (BR17).
 
 ### 2.2.3. Đặc tả các Use Case chính
 
@@ -616,7 +620,7 @@ Cơ chế này được kiểm chứng bằng kịch bản: tạo ca → tạo �
 
 ### 2.5.2. Danh sách API
 
-Hệ thống có 30 API (Bảng 2.12). Cột Quyền ghi "Tester" nghĩa là mọi người đã đăng nhập, vì Admin kế thừa Tester.
+Hệ thống có 32 API (Bảng 2.12). Cột Quyền ghi "Tester" nghĩa là mọi người đã đăng nhập, vì Admin kế thừa Tester.
 
 *Bảng 2.12. Danh sách API (các đường dẫn đều có tiền tố /api)*
 
@@ -652,6 +656,8 @@ Hệ thống có 30 API (Bảng 2.12). Cột Quyền ghi "Tester" nghĩa là m�
 | Kết quả | `PATCH /run-cases/:id/result` | Tester | Ghi `{status, actualResult, note}` |
 | Thống kê | `GET /runs/:id/stats` | Tester | Đếm theo trạng thái, tiến độ, tỷ lệ đạt; so sánh với đợt trước |
 | | `GET /runs/:id/export.csv` | Tester | Tải CSV (UTF-8 có BOM để Excel đọc đúng dấu) |
+| | `GET /dashboard` | Tester | Bảng điều khiển: số liệu tổng, đợt gần đây, ca thụt lùi |
+| | `GET /projects/:projectId/matrix` | Tester | Ma trận hồi quy: các ca × 8 đợt gần nhất, xu hướng từng ca |
 
 ### 2.5.3. Thiết kế giao diện
 
@@ -661,16 +667,18 @@ Giao diện dùng bố cục thống nhất: thanh bên trái là menu, thanh tr
 
 | Màn hình | Đường dẫn | Nội dung chính |
 | --- | --- | --- |
-| Đăng nhập | `/login` | Form email, mật khẩu; hiển thị tài khoản demo |
+| Đăng nhập | `/login` | Form email, mật khẩu (nút Hiện/Ẩn); hiển thị tài khoản demo |
+| Bảng điều khiển | `/dashboard` | Trang đầu sau đăng nhập: thẻ số liệu, biểu đồ vành khuyên kết quả, ca thụt lùi cần xử lý, đợt gần đây |
 | Danh sách dự án | `/projects` | Thẻ dự án kèm số bộ, ca, đợt; tìm kiếm; hiện dự án đã lưu trữ; Admin có nút lưu trữ |
 | Chi tiết dự án | `/projects/:id` | Bên trái: danh sách bộ (thêm, sửa, xoá). Bên phải: bảng ca có tìm kiếm, lọc độ ưu tiên, phân trang |
 | Form ca | `/projects/:id/cases/new`, `/cases/:id` | Thông tin ca; danh sách bước thêm, xoá, sắp xếp; chỉ đọc khi dự án đã lưu trữ |
 | Tài khoản | `/users` | Bảng tài khoản, tạo, sửa, khoá; chỉ Admin |
 | Đổi mật khẩu | Hộp thoại từ thanh trên cùng | Mật khẩu hiện tại, mật khẩu mới |
 | Danh sách đợt | `/projects/:id/runs` | Bảng đợt: tên, phiên bản, trạng thái, thanh tiến độ |
-| Tạo đợt | `/projects/:id/runs/new` | Tên, phiên bản; bảng ca có ô chọn, lọc theo bộ, độ ưu tiên, chọn tất cả |
+| Tạo đợt | `/projects/:id/runs/new` | Tên, phiên bản; bảng ca có ô chọn, lọc theo bộ, độ ưu tiên, chọn tất cả; `?retest=` chọn sẵn ca lỗi của một đợt |
 | Thực hiện đợt | `/runs/:id` | Bên trái: danh sách ca kèm trạng thái. Bên phải: các bước từ bản chụp, nút Đạt, Không đạt, Bị chặn, ô kết quả thực tế, ghi chú; nút Đóng đợt |
-| Thống kê | `/runs/:id/report` | Số ca theo trạng thái, tiến độ, tỷ lệ đạt; so sánh với đợt trước (thụt lùi, đã sửa); danh sách ca không đạt; nút Xuất CSV |
+| Thống kê | `/runs/:id/report` | Số ca theo trạng thái, tiến độ, tỷ lệ đạt; so sánh với đợt trước (thụt lùi, đã sửa); danh sách ca không đạt; nút Xuất CSV, nút Kiểm thử lại ca lỗi |
+| Ma trận hồi quy | `/projects/:id/matrix` | Biểu đồ xu hướng (cột trạng thái, đường tỷ lệ đạt); ô màu ca × đợt; lọc ca thụt lùi, chập chờn |
 
 ### 2.5.4. Truy vết yêu cầu
 
@@ -685,12 +693,12 @@ Bảng 2.14 liên kết từng nhóm yêu cầu với Use Case, API và tình hu
 | FR03 | UC07, UC08 | `/cases` | TS-17 … TS-23, TS-26 |
 | FR04 | UC09, UC11 | `/runs` | TS-27 … TS-32, TS-40, TS-43 |
 | FR05 | UC10 | `/run-cases/:id/result`, `/cases/:id/history` | TS-33 … TS-36, TS-39, TS-41 |
-| FR06 | UC12, UC13 | `/runs/:id/stats`, `/runs/:id/export.csv` | TS-33, TS-37, TS-38, TS-44 |
+| FR06 | UC12–UC15 | `/runs/:id/stats`, `/runs/:id/export.csv`, `/dashboard`, `/projects/:id/matrix` | TS-33, TS-37, TS-38, TS-44 … TS-47 |
 
 ---
 
-## Kết luận chương
+## Kết luận chương 2
 
-Chương 2 đã xác định 2 tác nhân, 20 yêu cầu chức năng thuộc 6 nhóm, 16 quy tắc nghiệp vụ và các yêu cầu phi chức năng. Thiết kế gồm sơ đồ phân cấp chức năng, biểu đồ Use Case tổng quát và 4 biểu đồ phân rã, biểu đồ Activity, kiến trúc ba tầng, biểu đồ lớp, 3 biểu đồ Sequence, ERD 8 bảng, 30 API và 10 màn hình.
+Chương 2 đã xác định 2 tác nhân, 23 yêu cầu chức năng thuộc 6 nhóm, 17 quy tắc nghiệp vụ và các yêu cầu phi chức năng. Thiết kế gồm sơ đồ phân cấp chức năng, biểu đồ Use Case tổng quát và 4 biểu đồ phân rã, biểu đồ Activity, kiến trúc ba tầng, biểu đồ lớp, 3 biểu đồ Sequence, ERD 8 bảng, 32 API và 12 màn hình.
 
-CSDL được thiết kế đủ 8 bảng ngay từ đầu nên khi cài đặt nhóm FR04–FR06 chỉ bổ sung module mới, không phải thay đổi cấu trúc dữ liệu. Điểm thiết kế trọng tâm là bản chụp ca theo đợt, kết hợp khoá đợt đã đóng và lưu trữ thay vì xoá, nhằm bảo toàn lịch sử kiểm thử hồi quy. Đây là cơ sở cho phần cài đặt và đánh giá ở Chương 3.
+CSDL đủ 8 bảng ngay từ đầu nên khi cài đặt nhóm FR04–FR06 chỉ bổ sung module, không đổi cấu trúc dữ liệu. Điểm thiết kế trọng tâm, làm cơ sở cho Chương 3, là bản chụp ca theo đợt kết hợp khoá đợt đã đóng và lưu trữ thay vì xoá để bảo toàn lịch sử kiểm thử hồi quy.

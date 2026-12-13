@@ -11,7 +11,7 @@ import { AlignmentType, Document, Packer, Paragraph, TextRun } from 'docx';
 import { convert, DOC_STYLES, PAGE, pageFooter } from './build-report.mjs';
 
 const DOCS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = path.resolve(DOCS, '..', 'HO_SO_NOP');
+const OUT = process.env.HO_SO_NOP ?? path.resolve(DOCS, '..', '..', 'HO_SO_NOP');
 
 const header = [
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 0 }, children: [new TextRun({ text: 'TRƯỜNG ĐẠI HỌC CÔNG NGHỆ ĐÔNG Á', bold: true })] }),

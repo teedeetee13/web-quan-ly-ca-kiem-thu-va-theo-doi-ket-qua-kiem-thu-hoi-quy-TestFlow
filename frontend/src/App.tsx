@@ -12,6 +12,8 @@ import RunsPage from './pages/RunsPage';
 import CreateRunPage from './pages/CreateRunPage';
 import RunExecutePage from './pages/RunExecutePage';
 import RunReportPage from './pages/RunReportPage';
+import DashboardPage from './pages/DashboardPage';
+import MatrixPage from './pages/MatrixPage';
 import type { Role } from './types';
 
 /** Chặn ở giao diện cho trải nghiệm tốt; quyền thực sự vẫn do backend kiểm tra. */
@@ -20,7 +22,7 @@ function RequireAuth({ children, role }: { children: ReactNode; role?: Role }) {
   const location = useLocation();
   if (loading) return <div className="center muted">Đang tải…</div>;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
-  if (role && user.role !== role) return <Navigate to="/projects" replace />;
+  if (role && user.role !== role) return <Navigate to="/dashboard" replace />;
   return <>{children}</>;
 }
 
@@ -35,7 +37,9 @@ export default function App() {
           </RequireAuth>
         }
       >
+        <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/projects" element={<ProjectsPage />} />
+        <Route path="/projects/:projectId/matrix" element={<MatrixPage />} />
         <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
         <Route path="/projects/:projectId/cases/new" element={<CaseFormPage />} />
         <Route path="/cases/:caseId" element={<CaseFormPage />} />
@@ -53,7 +57,7 @@ export default function App() {
           }
         />
       </Route>
-      <Route path="*" element={<Navigate to="/projects" replace />} />
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );
 }

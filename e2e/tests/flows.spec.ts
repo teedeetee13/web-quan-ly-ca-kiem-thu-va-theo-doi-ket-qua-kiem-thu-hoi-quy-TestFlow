@@ -17,7 +17,8 @@ let projectName: string;
 async function loginUI(page: Page, email = 'tester@testflow.local', password = 'Tester@123') {
   await page.goto('/login');
   await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Mật khẩu').fill(password);
+  // Chỉ lấy ô nhập: nút "Hiện mật khẩu" cạnh ô cũng chứa chữ "mật khẩu".
+  await page.getByRole('textbox', { name: /^Mật khẩu/ }).fill(password);
   await page.getByRole('button', { name: 'Đăng nhập' }).click();
 }
 
@@ -27,7 +28,8 @@ const runItem = (page: Page, code: string) =>
 
 async function loginOK(page: Page) {
   await loginUI(page);
-  await expect(page.getByRole('heading', { name: 'Dự án', exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.getByText('Bảng điều khiển').first()).toBeVisible();
 }
 
 test.describe.configure({ mode: 'serial' });
@@ -152,4 +154,9 @@ test('E2E-03 đóng đợt, kết quả bị khoá; xem thống kê và xuất C
   expect(text).toContain(`"${projectName}"`);
   expect(text).toContain('"Không đạt","Trang trắng, không có thông báo lỗi"');
   expect(text).toContain('"Trạng thái đợt","Đã đóng"');
+
+  // Kiểm thử lại các ca lỗi: mở trang tạo đợt với đúng 1 ca Không đạt được chọn sẵn.
+  await page.getByRole('link', { name: 'Kiểm thử lại 1 ca lỗi' }).click();
+  await expect(page.getByText('Đã chọn 1/3 ca')).toBeVisible();
+  await expect(page.getByLabel(`Chọn ${CODE}`, { exact: true })).toBeChecked();
 });

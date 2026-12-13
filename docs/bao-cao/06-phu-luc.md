@@ -1,8 +1,22 @@
 # PHỤ LỤC
 
+Phụ lục A. Hướng dẫn cài đặt và chạy
+
+Phụ lục B. Ví dụ tệp CSV xuất từ đợt kiểm thử
+
+Phụ lục C. Phiếu thu thập phản hồi và đo so sánh với bảng tính
+
+Phụ lục D. Tiến độ thực hiện đồ án
+
+<!-- pagebreak -->
+
 ## Phụ lục A. Hướng dẫn cài đặt và chạy
 
 Yêu cầu: Node.js 22 trở lên. Không cần cài PostgreSQL hay Docker vì dự án dùng PostgreSQL nhúng.
+
+**Cách 1: chạy bằng một lệnh (khuyên dùng).** Bấm đúp tệp `CHAY_TESTFLOW.bat` trong thư mục `Testflow`, hoặc chạy `npm start` tại thư mục này. Kịch bản tự tạo `backend/.env`, cài thư viện khi thiếu, khởi động PostgreSQL, đồng bộ CSDL, nạp dữ liệu mẫu nếu CSDL trống, bật API và giao diện rồi mở trình duyệt tại http://localhost:5173. Lệnh `npm run start:seed` nạp lại dữ liệu mẫu từ đầu trước khi chạy. Nhấn Ctrl+C để dừng toàn bộ.
+
+**Cách 2: chạy thủ công từng phần.**
 
 **Cài đặt lần đầu**
 
@@ -30,8 +44,8 @@ npm install
 
 | Lệnh | Thư mục | Tác dụng |
 | --- | --- | --- |
-| `npm test` | `backend` | 12 unit test |
-| `npm run test:e2e` | `backend` | 44 tình huống kiểm thử API (cần CSDL đang chạy, đã seed) |
+| `npm test` | `backend` | 15 unit test |
+| `npm run test:e2e` | `backend` | 47 tình huống kiểm thử API (cần CSDL đang chạy, đã seed) |
 | `npm install`, `npx playwright install chromium`, `npm test` | `e2e` | 3 luồng E2E (cần CSDL, API và giao diện đang chạy) |
 | `npm run perf` | `backend` | Đo hiệu năng 1.000 ca, 5 người dùng đồng thời |
 | `npm run db:backup` | `backend` | Sao lưu CSDL ra `backend/backups` |
@@ -100,6 +114,6 @@ Phiếu dùng cho hướng đánh giá giá trị sử dụng (mục 3.5 và K�
 | 6 | Hoàn thiện Chương 2: UML, ERD, đặc tả, API | 06/11/2026 |
 | 7 | Cài đặt đợt kiểm thử, kết quả, thống kê, xuất CSV; kiểm thử API, E2E; đo hiệu năng; thử sao lưu phục hồi; hoàn thiện báo cáo | 07/11 – 16/11/2026 |
 | 8 | Bổ sung so sánh hồi quy giữa hai đợt; rà soát, hoàn thiện báo cáo và hồ sơ | 17/11 – 20/11/2026 |
-| 9 | Hoàn thiện theo ý kiến giảng viên; diễn tập demo và vấn đáp | 21/11 – 07/12/2026 |
-| 10 | Nộp báo cáo | Từ 07/12/2026, theo thông báo |
+| 9 | Hoàn thiện theo ý kiến giảng viên; chạy bằng một lệnh; chạy lại toàn bộ kiểm thử; bổ sung bảng điều khiển, ma trận hồi quy, kiểm thử lại ca lỗi; đóng gói mã nguồn | 21/11 – 12/12/2026 |
+| 10 | Nộp báo cáo, bản demo và slide | 13/12/2026 |
 | 11 | Thi vấn đáp | Theo lịch Khảo thí |

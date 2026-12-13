@@ -10,21 +10,22 @@ import { fileURLToPath } from 'node:url';
 import sizeOf from 'image-size';
 import {
   AlignmentType, BorderStyle, Document, Footer, HeadingLevel, ImageRun, LevelFormat, Packer, PageBreak,
-  PageNumber, Paragraph, ShadingType, StyleLevel, Table, TableCell, TableOfContents, TableRow, TextRun,
+  PageBorderDisplay, PageBorderOffsetFrom, PageBorderZOrder, PageNumber, Paragraph, ShadingType, StyleLevel, Table, TableCell, TableOfContents, TableRow, TextRun,
   VerticalAlign, WidthType,
 } from 'docx';
 
 const DOCS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = path.resolve(DOCS, '..');
-const OUT_DIR = path.join(ROOT, 'HO_SO_NOP');
+const OUT_DIR = process.env.HO_SO_NOP ?? path.resolve(ROOT, '..', 'HO_SO_NOP'); // thư mục nộp bài ĐACN_CNPM/HO_SO_NOP
 const FONT = 'Times New Roman';
 const MONO = 'Consolas';
 const CM = 567; // 1 cm = 567 DXA
 const PAGE_W = 11906; // A4
-const MARGIN = { top: 2 * CM, bottom: 2 * CM, left: Math.round(3.5 * CM), right: 2 * CM };
+// Theo HD.T01: lề trái 3,0 cm, phải 2,0 cm, trên 2,5 cm, dưới 2,0 cm; Times New Roman 13, giãn dòng 1,5, cách đoạn 6pt.
+const MARGIN = { top: Math.round(2.5 * CM), bottom: 2 * CM, left: 3 * CM, right: 2 * CM };
 const CONTENT_W = PAGE_W - MARGIN.left - MARGIN.right; // ≈ 8789 DXA
-const CONTENT_PX = Math.floor((CONTENT_W / 1440) * 96); // chiều rộng ảnh tối đa (px ở 96 dpi)
-const MAX_IMG_H = 760;
+const CONTENT_PX = Math.floor((CONTENT_W / 1440) * 96 * 0.75); // hình rộng tối đa 75% khổ chữ (HD.T01)
+const MAX_IMG_H = 700;
 
 export const SV = {
   ten: 'Trần Đức Trường',
@@ -41,7 +42,7 @@ function inline(text, base = {}) {
   for (const part of text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*\*)/g)) {
     if (!part) continue;
     if (part.startsWith('**')) runs.push(new TextRun({ ...base, text: part.slice(2, -2), bold: true }));
-    else if (part.startsWith('`')) runs.push(new TextRun({ ...base, text: part.slice(1, -1), font: MONO, size: (base.size ?? 28) - 4 }));
+    else if (part.startsWith('`')) runs.push(new TextRun({ ...base, text: part.slice(1, -1), font: MONO, size: (base.size ?? 26) - 4 }));
     else if (part.startsWith('*') && part.endsWith('*') && part.length > 2) runs.push(new TextRun({ ...base, text: part.slice(1, -1), italics: true }));
     else runs.push(new TextRun({ ...base, text: part }));
   }
@@ -138,13 +139,21 @@ function figureFile(caption) {
   return m ? path.join(DOCS, 'diagrams', 'png', `hinh-${m[1]}-${m[2]}.png`) : null;
 }
 
+const source = (text) =>
+  new Paragraph({ alignment: AlignmentType.RIGHT, spacing: { before: 40, after: 160 }, children: [new TextRun({ text: `(Nguồn: ${text})`, italics: true })] });
+
 export function convert(md, mdDir, { breakFirstH1 = true } = {}) {
   const lines = md.replace(/\r\n/g, '\n').split('\n');
   const out = [];
   let firstH1 = true;
+  let pendingTableSource = false;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (!line.trim() || line.trim() === '---') continue;
+    if (line.trim() === '<!-- pagebreak -->') {
+      out.push(new Paragraph({ children: [new PageBreak()] }));
+      continue;
+    }
 
     if (line.startsWith('```')) {
       const isMermaid = line.includes('mermaid');
@@ -187,6 +196,9 @@ export function convert(md, mdDir, { breakFirstH1 = true } = {}) {
           children: [new TextRun(cap[1])],
         }),
       );
+      // Dòng trích nguồn đặt dưới hình (sau chú thích) hoặc dưới bảng, căn phải, in nghiêng (HD.T01 mục 8.2.3).
+      if (isFig) out.push(source(/^Hình 3\./.test(cap[1]) ? 'Ảnh chụp màn hình ứng dụng TestFlow' : 'Sinh viên thiết kế'));
+      else pendingTableSource = true;
       continue;
     }
 
@@ -198,7 +210,10 @@ export function convert(md, mdDir, { breakFirstH1 = true } = {}) {
         i++;
       }
       i--;
-      out.push(table(rows), new Paragraph({ spacing: { before: 0, after: 120 }, children: [] }));
+      out.push(table(rows));
+      if (pendingTableSource) out.push(source('Sinh viên tổng hợp'));
+      else out.push(new Paragraph({ spacing: { before: 0, after: 120 }, children: [] }));
+      pendingTableSource = false;
       continue;
     }
 
@@ -226,41 +241,56 @@ export function convert(md, mdDir, { breakFirstH1 = true } = {}) {
 const center = (text, opts = {}) =>
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0, line: 300 }, ...opts.p, children: [new TextRun({ text, ...opts.r })] });
 
+/** Bìa theo mẫu BM.T04 (cá nhân) của trường: khung viền kép, logo, thông tin học phần và bảng thông tin sinh viên. */
 function cover() {
+  const logo = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'assets', 'logo-eaut.png'));
+  const line = (label, value, after = 120) =>
+    new Paragraph({
+      indent: { left: 700 },
+      spacing: { before: 0, after, line: 300 },
+      children: [new TextRun({ text: `${label}: `, bold: true, size: 30 }), new TextRun({ text: value, bold: true, size: 30 })],
+    });
+  const dotted = { style: BorderStyle.DOTTED, size: 4, color: '808080' };
   return [
-    center('BỘ GIÁO DỤC VÀ ĐÀO TẠO', { r: { size: 28 } }),
-    center('TRƯỜNG ĐẠI HỌC CÔNG NGHỆ ĐÔNG Á', { r: { size: 28, bold: true } }),
-    center('––––––––––––––––––––', { p: { spacing: { after: 1400 } } }),
-    center('BÁO CÁO BÀI TẬP LỚN', { r: { size: 36, bold: true }, p: { spacing: { after: 200 } } }),
-    center('Học phần: Đồ án chuyên ngành Công nghệ phần mềm', { r: { size: 28 }, p: { spacing: { after: 900 } } }),
-    center('ĐỀ TÀI', { r: { size: 28, bold: true }, p: { spacing: { after: 200 } } }),
+    center('TRƯỜNG ĐẠI HỌC CÔNG NGHỆ ĐÔNG Á', { r: { size: 28 }, p: { spacing: { before: 0, after: 60 } } }),
     new Paragraph({
       alignment: AlignmentType.CENTER,
-      spacing: { after: 1200, line: 360 },
-      children: [new TextRun({ text: SV.detai, bold: true, size: 32 })],
+      indent: { left: 2000, right: 2000 },
+      border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: '000000', space: 2 } },
+      spacing: { after: 500 },
+      children: [new TextRun({ text: 'KHOA CÔNG NGHỆ THÔNG TIN', bold: true, size: 28 })],
     }),
-    new Table({
-      width: { size: 6800, type: WidthType.DXA },
-      columnWidths: [2800, 4000],
+    new Paragraph({
       alignment: AlignmentType.CENTER,
-      borders: { top: { style: BorderStyle.NONE }, bottom: { style: BorderStyle.NONE }, left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE }, insideHorizontal: { style: BorderStyle.NONE }, insideVertical: { style: BorderStyle.NONE } },
+      spacing: { after: 700 },
+      children: [new ImageRun({ type: 'png', data: logo, transformation: { width: 140, height: 140 } })],
+    }),
+    center('BÀI TẬP LỚN', { r: { size: 48, bold: true, color: 'FF0000' }, p: { spacing: { after: 600 } } }),
+    line('HỌC PHẦN', 'ĐỒ ÁN CHUYÊN NGÀNH CÔNG NGHỆ PHẦN MỀM'),
+    line('MÃ ĐỀ THI', '108'),
+    line('TÊN ĐỀ TÀI', SV.detai),
+    line('LỚP TÍN CHỈ', 'ĐỒ ÁN CHUYÊN NGÀNH CNPM-1-1-26(N09)', 400),
+    new Table({
+      width: { size: 8000, type: WidthType.DXA },
+      columnWidths: [3300, 4700],
+      alignment: AlignmentType.CENTER,
+      borders: { top: dotted, bottom: dotted, left: dotted, right: dotted, insideHorizontal: dotted, insideVertical: dotted },
       rows: [
+        ['Giảng viên hướng dẫn', SV.gvhd],
         ['Sinh viên thực hiện', SV.ten],
         ['Mã sinh viên', SV.mssv],
         ['Lớp hành chính', SV.lop],
-        ['Lớp học phần – Nhóm', 'N09 – Nhóm 18 (cá nhân)'],
-        ['Người hướng dẫn', SV.gvhd],
       ].map(
         ([k, v]) =>
           new TableRow({
             children: [
-              new TableCell({ width: { size: 2800, type: WidthType.DXA }, children: [new Paragraph({ children: [new TextRun({ text: `${k}:`, size: 28 })] })] }),
-              new TableCell({ width: { size: 4000, type: WidthType.DXA }, children: [new Paragraph({ children: [new TextRun({ text: v, size: 28, bold: true })] })] }),
+              new TableCell({ width: { size: 3300, type: WidthType.DXA }, margins: { top: 60, bottom: 60, left: 100 }, children: [new Paragraph({ spacing: { before: 0, after: 0 }, children: [new TextRun({ text: `${k}:`, size: 28, bold: true })] })] }),
+              new TableCell({ width: { size: 4700, type: WidthType.DXA }, margins: { top: 60, bottom: 60, left: 100 }, children: [new Paragraph({ spacing: { before: 0, after: 0 }, children: [new TextRun({ text: v, size: 28 })] })] }),
             ],
           }),
       ),
     }),
-    center('Bắc Ninh, 2026', { r: { size: 28, bold: true }, p: { spacing: { before: 2200 } } }),
+    center('Bắc Ninh - 2026', { r: { size: 28, bold: true }, p: { spacing: { before: 1400 } } }),
   ];
 }
 
@@ -288,14 +318,6 @@ function frontMatter() {
     ['XSS', 'Tấn công chèn mã kịch bản (Cross-Site Scripting)'],
   ];
   return [
-    unlistedHeading('LỜI CẢM ƠN'),
-    body('Em xin chân thành cảm ơn thầy ThS. Mai Văn Linh đã hướng dẫn học phần Đồ án chuyên ngành Công nghệ phần mềm, góp ý cho đề cương và định hướng cho em trong quá trình thực hiện đề tài.'),
-    body('Em cũng xin cảm ơn các thầy cô Trường Đại học Công nghệ Đông Á đã trang bị kiến thức về phân tích, thiết kế, lập trình và kiểm thử phần mềm, là nền tảng để em hoàn thành bài tập lớn này.'),
-    body('Do thời gian và kinh nghiệm còn hạn chế, báo cáo không tránh khỏi thiếu sót. Em rất mong nhận được ý kiến đóng góp của thầy cô để hoàn thiện sản phẩm và báo cáo.'),
-    new Paragraph({ alignment: AlignmentType.RIGHT, spacing: { before: 400 }, children: [new TextRun({ text: 'Bắc Ninh, ngày … tháng … năm 2026', italics: true })] }),
-    new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: 'Sinh viên thực hiện', bold: true })] }),
-    new Paragraph({ alignment: AlignmentType.RIGHT, spacing: { before: 900 }, children: [new TextRun({ text: SV.ten, bold: true })] }),
-
     unlistedHeading('MỤC LỤC'),
     new TableOfContents('Mục lục', { hyperlink: true, headingStyleRange: '1-3' }),
 
@@ -314,24 +336,25 @@ function frontMatter() {
 
 const heading = (size, extra = {}) => ({
   run: { font: FONT, size, bold: true, color: '000000', ...extra.run },
-  paragraph: { spacing: { before: 240, after: 120, line: 360 }, keepNext: true, keepLines: true, ...extra.paragraph },
+  paragraph: { spacing: { before: 120, after: 120, line: 360 }, keepNext: true, keepLines: true, ...extra.paragraph },
 });
 
+// HD.T01: tên phần 13 đậm; đề mục lớn 13 đậm nghiêng; đề mục nhỏ 13 nghiêng; tên hình, bảng 13 đậm.
 export const DOC_STYLES = {
   styles: {
     default: {
-      document: { run: { font: FONT, size: 28 }, paragraph: { spacing: { line: 360, before: 0, after: 120 } } },
-      heading1: heading(32, { paragraph: { alignment: AlignmentType.CENTER, spacing: { before: 0, after: 360, line: 360 } } }),
-      heading2: heading(28),
-      heading3: heading(28, { run: { italics: true } }),
+      document: { run: { font: FONT, size: 26 }, paragraph: { spacing: { line: 360, before: 120, after: 120 } } },
+      heading1: heading(26, { paragraph: { alignment: AlignmentType.CENTER, spacing: { before: 0, after: 240, line: 360 } } }),
+      heading2: heading(26, { run: { italics: true } }),
+      heading3: heading(26, { run: { bold: false, italics: true } }),
     },
     paragraphStyles: [
       { id: 'CaptionHinh', name: 'CaptionHinh', basedOn: 'Normal', quickFormat: true,
-        run: { font: FONT, size: 26, italics: true }, paragraph: { alignment: AlignmentType.CENTER, spacing: { before: 60, after: 240, line: 300 } } },
+        run: { font: FONT, size: 26, bold: true }, paragraph: { alignment: AlignmentType.CENTER, spacing: { before: 60, after: 0, line: 300 } } },
       { id: 'CaptionBang', name: 'CaptionBang', basedOn: 'Normal', quickFormat: true,
         run: { font: FONT, size: 26, bold: true }, paragraph: { alignment: AlignmentType.CENTER, keepNext: true, spacing: { before: 120, after: 80, line: 300 } } },
       { id: 'FrontTitle', name: 'FrontTitle', basedOn: 'Normal',
-        run: { font: FONT, size: 32, bold: true }, paragraph: { alignment: AlignmentType.CENTER, spacing: { before: 0, after: 360 } } },
+        run: { font: FONT, size: 26, bold: true }, paragraph: { alignment: AlignmentType.CENTER, spacing: { before: 0, after: 240 } } },
     ],
   },
   numbering: {
@@ -357,8 +380,8 @@ const parts = [
   path.join(DOCS, 'CHUONG_2_PHAN_TICH_THIET_KE.md'),
   path.join(DOCS, 'bao-cao', '03-chuong-3.md'),
   path.join(DOCS, 'bao-cao', '04-ket-luan.md'),
-  path.join(DOCS, 'bao-cao', '05-tai-lieu-tham-khao.md'),
   path.join(DOCS, 'bao-cao', '06-phu-luc.md'),
+  path.join(DOCS, 'bao-cao', '05-tai-lieu-tham-khao.md'),
 ];
 const content = parts.flatMap((f) => convert(fs.readFileSync(f, 'utf8'), path.dirname(f)));
 
@@ -369,7 +392,19 @@ const doc = new Document({
   ...DOC_STYLES,
   sections: [
     {
-      properties: { page: { size: { width: PAGE_W, height: 16838 }, margin: MARGIN } },
+      properties: {
+        page: {
+          size: { width: PAGE_W, height: 16838 },
+          margin: { top: 1134, right: 1134, bottom: 1134, left: 1418 },
+          borders: {
+            pageBorders: { display: PageBorderDisplay.FIRST_PAGE, offsetFrom: PageBorderOffsetFrom.TEXT, zOrder: PageBorderZOrder.BACK },
+            pageBorderTop: { style: BorderStyle.THICK_THIN_SMALL_GAP, size: 24, space: 5, color: 'auto' },
+            pageBorderLeft: { style: BorderStyle.THICK_THIN_SMALL_GAP, size: 24, space: 5, color: 'auto' },
+            pageBorderBottom: { style: BorderStyle.THICK_THIN_SMALL_GAP, size: 24, space: 5, color: 'auto' },
+            pageBorderRight: { style: BorderStyle.THICK_THIN_SMALL_GAP, size: 24, space: 5, color: 'auto' },
+          },
+        },
+      },
       children: cover(),
     },
     {

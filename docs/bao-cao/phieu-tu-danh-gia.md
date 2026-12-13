@@ -18,10 +18,10 @@ Nhóm có 1 sinh viên, chịu trách nhiệm toàn bộ công việc phân tíc
 
 | Tiêu chí | Trọng số | Minh chứng | Mức độ hoàn thành của minh chứng | Tự đánh giá (%) |
 | --- | --- | --- | --- | --- |
-| Phân tích và thiết kế | 20% | Đặc tả 20 yêu cầu, 16 quy tắc; Use Case tổng quát và 4 phân rã kèm đặc tả; Activity; kiến trúc; biểu đồ lớp; 3 Sequence; ERD 8 bảng; 30 API; 10 màn hình (Chương 2) | Đủ | |
+| Phân tích và thiết kế | 20% | Đặc tả 23 yêu cầu, 17 quy tắc; Use Case tổng quát và 4 phân rã kèm đặc tả; Activity; kiến trúc; biểu đồ lớp; 3 Sequence; ERD 8 bảng; 32 API; 12 màn hình (Chương 2) | Đủ | |
 | Cài đặt chức năng | 40% | 6/6 nhóm chức năng; dữ liệu mẫu 2 dự án, 34 ca, 3 đợt; phân quyền tại backend; bảo toàn lịch sử bằng bản chụp; hướng dẫn chạy | Đủ | |
-| Kiểm thử và chất lượng | 20% | 44 tình huống API, 12 unit test, 3 luồng E2E đều đạt; p95 33 ms với 1.000 ca và 5 người dùng; thử phục hồi CSDL thành công; không còn lỗi chặn luồng chính | Đủ; chưa đánh giá với người dùng bên ngoài | |
-| Báo cáo và bàn giao | 15% | Báo cáo 77 trang (60 trang nội dung); slide 14 trang; phiếu tự đánh giá; mã nguồn, README; xác nhận nộp đúng hạn | Đủ tài liệu; chờ nộp | |
+| Kiểm thử và chất lượng | 20% | 47 tình huống API, 15 unit test, 3 luồng E2E đều đạt; p95 33 ms với 1.000 ca và 5 người dùng; thử phục hồi CSDL thành công; không còn lỗi chặn luồng chính | Đủ; chưa đánh giá với người dùng bên ngoài | |
+| Báo cáo và bàn giao | 15% | Báo cáo 75 trang; slide 19 trang; mã nguồn đóng gói; phiếu tự đánh giá; mã nguồn, README; nộp ngày 13/12/2026 | Đủ | |
 | Chuẩn bị bảo vệ | 5% | Kịch bản demo và bộ câu hỏi vấn đáp; 2 lần tập duyệt | Có kịch bản; chờ tập duyệt | |
 | **Tổng** | **100%** | | | |
 
@@ -34,13 +34,13 @@ Các trọng số trên dùng để tự theo dõi tiến độ; điểm học p
 ## 3. Những điểm chưa hoàn thành và nguyên nhân
 
 - Chưa đánh giá giá trị sử dụng với người dùng bên ngoài và chưa đo so sánh thời gian thao tác với bảng tính: chưa tiếp cận được người dùng thực tế trong thời gian thực hiện; phiếu đo đã chuẩn bị ở Phụ lục C của báo cáo.
-- Video demo dự phòng và diễn tập: thực hiện sau khi hoàn thiện báo cáo, trước buổi bảo vệ.
+- Diễn tập demo và vấn đáp: thực hiện trước buổi bảo vệ.
 
 ## 4. Xác nhận
 
 Tôi xác nhận các thông tin và minh chứng trong phiếu là trung thực.
 
-*Bắc Ninh, ngày …… tháng …… năm 2026*
+*Bắc Ninh, ngày 13 tháng 12 năm 2026*
 
 **Sinh viên thực hiện** (ký, ghi rõ họ tên)
 

@@ -1,0 +1,10 @@
+{
+  "name": "testflow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TestFlow — Quản lý ca kiểm thử và theo dõi kết quả kiểm thử hồi quy",
+  "scripts": {
+    "start": "node start.mjs",
+    "start:seed": "node start.mjs --seed"
+  }
+}
