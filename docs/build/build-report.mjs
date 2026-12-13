@@ -267,7 +267,7 @@ function cover() {
     }),
     center('BÀI TẬP LỚN', { r: { size: 48, bold: true, color: 'FF0000' }, p: { spacing: { after: 600 } } }),
     line('HỌC PHẦN', 'ĐỒ ÁN CHUYÊN NGÀNH CÔNG NGHỆ PHẦN MỀM'),
-    line('MÃ ĐỀ THI', '108'),
+    line('MÃ ĐỀ THI', '85'),
     line('TÊN ĐỀ TÀI', SV.detai),
     line('LỚP TÍN CHỈ', 'ĐỒ ÁN CHUYÊN NGÀNH CNPM-1-1-26(N09)', 400),
     new Table({

@@ -296,9 +296,9 @@ Code nằm ở [schema.prisma](../../backend/prisma/schema.prisma): `RunCase` �
 
 ## Phần 8. Việc còn lại để hoàn thành và nộp bài
 
-Đề tài thuộc **chủ đề mở, mã đề 108** (theo đề cương). Hãy xác nhận lại mã đề chính thức với giảng viên.
+Mã đề chính thức: **85** (theo quy ước của trường; đề tài thuộc chủ đề mở số 108 trong bộ đề tham khảo).
 
-- [ ] Đổi tên tệp theo quy định đề thi: **`<Mã đề>_<MSSV>-<Tên SV>_Bài thi.pdf`**, ví dụ `108_20233802-TranDucTruong_Bai thi.pdf`. Hỏi giảng viên có dùng dấu tiếng Việt trong tên tệp không.
+- [ ] Đổi tên tệp theo quy định đề thi: **`<Mã đề>_<MSSV>-<Tên SV>_Bài thi.pdf`**, ví dụ `85_20233802-TranDucTruong_Bai thi.pdf`. Hỏi giảng viên có dùng dấu tiếng Việt trong tên tệp không.
 - [ ] Phiếu đánh giá mức độ hoàn thành: **`<Mã đề>_<Tên nhóm>_Phiếu đánh giá.pdf`**, scan bản có **ký tay**. Nộp thiếu phiếu bị **trừ 0,5 điểm**. Làm cá nhân vẫn nên nộp.
 - [ ] Điền mức tự đánh giá trong phiếu, ký tay rồi scan.
 - [ ] Diễn tập 2 lần: giới thiệu 60 giây, demo 5 phút, rồi tự hỏi tự trả lời Phần 2 đến Phần 5 của tệp này.
